@@ -1,0 +1,26 @@
+# Tests the plugins of the list when a pull request changes it. It runs code of other people, so it has no permissions.
+name: Plugins
+
+on:
+  pull_request:
+    paths:
+      - src/approved-plugins.json
+      - src/check-plugins.mjs
+      - .github/workflows/plugins.yml
+
+permissions:
+  contents: read
+
+jobs:
+  plugins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node src/cli.mjs plugins

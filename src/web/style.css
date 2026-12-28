@@ -1,0 +1,203 @@
+/**
+ * -------------------------------------------------------------------------
+ * GLPI Playground
+ * Copyright (C) 2026 by the TICGAL Team.
+ * https://www.tic.gal
+ * -------------------------------------------------------------------------
+ * LICENSE
+ * This file is part of GLPI Playground.
+ * GLPI Playground is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ * GLPI Playground is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ * You should have received a copy of the GNU Affero General Public License
+ * along with GLPI Playground. If not, see <http://www.gnu.org/licenses/>.
+ * -------------------------------------------------------------------------
+ * @package   glpi-playground
+ * @author    the TICGAL team
+ * @copyright Copyright (c) 2026 TICGAL team
+ * @license   AGPL License 3.0 or (at your option) any later version
+ *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
+ * @link      https://www.tic.gal
+ * @since     2026
+ * -------------------------------------------------------------------------
+ */
+
+/* The typeface of TICGAL's website: Urbanist, SIL Open Font License (urbanist-licence.txt). */
+@font-face { font-family: Urbanist; src: url(urbanist.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+
+/*
+ * TICGAL's style. From its brand guide: Azul intenso (--blue), Azul (#658bc5) and the light blues. From its website: blue bands, white content,
+ * square corners and gold lines. The same in light and dark mode.
+ * --ink and the rest are for what is on blue: the windows have their own.
+ */
+:root { --blue: #2a5698; --gold: #d4a524; --ink: #fff; --muted: #dbe7f6; --line: #658bc5; --paper: #2a5698; --field: #3b66a6; --accent: #fff; --bad: #ffd3ce; }
+dialog { --ink: #222529; --muted: #596273; --line: #a9c6e9; --paper: #fff; --field: #f7fbfe; --accent: #2a5698; --bad: #b3261e; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; font: 500 15px/1.45 Urbanist, system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+option { color: #fff; background: var(--blue); }
+a { color: var(--accent); }
+label { display: inline-flex; align-items: center; gap: 10px; }
+
+button, select, .button { font: inherit; color: inherit; background: var(--field); border: 1px solid var(--line); border-radius: 0; padding: 5px 8px; }
+button:not(:disabled) { cursor: pointer; }
+.button { text-decoration: none; }
+button:not(:disabled):hover, .button:hover { border-color: var(--gold); }
+input { flex: 1; font: inherit; color: inherit; background: var(--field); border: 1px solid var(--line); border-radius: 0; padding: 7px 10px; }
+:disabled { opacity: .5; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.link { padding: 0; color: var(--accent); background: none; border: 0; text-decoration: underline; text-transform: none; }
+
+/* The bar */
+header { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; min-height: 40px; padding: 4px 10px; font-size: 14px; background: var(--paper); border-bottom: 1px solid var(--line); }
+h1 { display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; margin: 0 8px 0 0; }
+h1::before { content: ""; width: 26px; height: 26px; margin-right: 3px; background: url(playground.svg) center / contain no-repeat; }
+h1 > a { color: inherit; }
+h1 span { font-weight: 500; color: var(--muted); }
+header label, h1 { white-space: nowrap; }
+#notice { flex: 1; min-width: 40px; color: var(--muted); }
+#notice.error { color: var(--bad); }
+header select { font-weight: 700; }
+header button, header select, header .button { padding: 3px 8px; }
+/* Alone on the left. */
+#logo { margin-right: auto; }
+#logo, #logo img { display: block; height: 20px; }
+.icon { position: relative; display: inline-flex; padding: 4px !important; }
+.icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* The list of users opens from its icon. */
+#user, #language { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.icon:has(:disabled) { opacity: .5; }
+#user:disabled { cursor: default; }
+.icon:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.folded header { display: none; }
+#unfold { position: fixed; z-index: 1; top: 0; left: 50%; translate: -50%; padding: 3px 12px; line-height: 0; background: var(--paper); border-top: 0; }
+#unfold[hidden] { display: none; }
+#unfold img { height: 18px; }
+#unsaved { color: var(--bad); white-space: nowrap; }
+
+main { position: relative; flex: 1; min-height: 0; }
+iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+.busy #glpi { opacity: .5; pointer-events: none; }
+
+/* The page before choosing a GLPI, and the one while it is prepared: the logo is the background, larger than the page. */
+#start, #splash { --logo: min(125vh, 78vw); position: absolute; inset: 0; display: grid; overflow: auto; background: var(--blue); }
+#start[hidden], #splash[hidden] { display: none; }
+#start::before, #splash::before { content: ""; position: fixed; right: calc(var(--logo) * -.16); bottom: calc(var(--logo) * -.2); width: var(--logo); height: var(--logo); background: url(playground.svg) center / contain no-repeat; opacity: .11; pointer-events: none; }
+.window, #splash > div { position: relative; width: min(1080px, 100%); margin: auto; padding: 32px clamp(20px, 6vw, 64px); }
+.window h2, #splash h2 { font-size: clamp(30px, 5vw, 46px); font-weight: 800; line-height: 1.1; margin: 0 0 12px; }
+.window p, #splash p { max-width: 620px; margin: 0; font-size: 17px; }
+.window .note { font-size: 15px; }
+#start-versions { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px; max-width: 760px; margin: 28px 0; }
+#start-versions button { display: flex; flex-direction: column; padding: 14px 16px; text-align: left; color: #222529; background: #fff; border: 3px solid #fff; }
+#start-versions button:hover, #start-versions .main { border-color: var(--gold); }
+#start-versions strong { font-size: 20px; font-weight: 800; color: var(--blue); }
+#start-versions small { font-size: 13px; line-height: 1.35; }
+#splash p { margin-bottom: 20px; }
+#splash > div > :not(h2) { max-width: 520px; }
+progress { display: block; width: 100%; height: 10px; appearance: none; border: 0; background: rgb(255 255 255 / .25); }
+progress::-webkit-progress-bar { background: rgb(255 255 255 / .25); }
+progress::-webkit-progress-value { background: var(--gold); }
+progress::-moz-progress-bar { background: var(--gold); }
+#splash #step { min-height: 24px; margin: 10px 0; }
+#splash #credits { margin: 32px 0 0; font-size: 14px; }
+
+/* The windows: a blue band with the logo and the title, as the pages of TICGAL's website, and white content. */
+dialog { width: min(800px, 94vw); max-height: 88vh; padding: 0 28px 28px; color: var(--ink); background: var(--paper); border: 0; box-shadow: 0 18px 60px rgb(16 34 62 / .45); }
+dialog::backdrop { background: rgb(33 37 41 / .7); }
+.brand { display: flex; align-items: center; gap: 16px; }
+.brand .mark { flex: none; width: 60px; height: 60px; }
+.brand .name { flex: 1; min-width: 0; }
+.brand strong { display: block; font-size: 14px; font-weight: 600; }
+.brand a, .brand a img { flex: none; display: block; height: 24px; }
+dialog .brand { margin: 0 -28px 22px; padding: 18px 28px; color: #fff; background: var(--blue); border-bottom: 4px solid var(--gold); }
+dialog h2 { font-size: 25px; font-weight: 800; line-height: 1.15; margin: 0; text-transform: uppercase; overflow-wrap: anywhere; }
+.window .brand { margin-bottom: 28px; }
+.window .brand .mark { width: 84px; height: 84px; }
+.window .brand strong { font-size: 21px; font-weight: 700; }
+dialog h3 { display: flex; align-items: center; gap: 12px; margin: 26px 0 8px; font-size: 16px; font-weight: 800; text-transform: uppercase; }
+dialog h3::before { content: ""; width: 28px; height: 3px; background: var(--gold); }
+dialog p { margin: 4px 0; }
+dialog form { margin-top: 24px; }
+dialog button:not(.link) { padding: 7px 14px; font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--blue); border: 2px solid var(--blue); }
+dialog button.main { color: #fff; background: var(--blue); }
+dialog button:not(.link, :disabled):hover { color: #222529; background: #d5e7f5; border-color: var(--gold); }
+dialog a { font-weight: 700; }
+.more { font-weight: 700; }
+.more a { text-decoration: none; }
+.more a:hover { text-decoration: underline; }
+.more a::after { content: "\a0\2192"; }
+.window .more a::after { color: var(--gold); }
+dialog .more { position: sticky; bottom: -28px; margin: 24px -28px -28px; padding: 12px 28px; background: #d5e7f5; }
+.window .more { margin-top: 28px; }
+
+table { width: 100%; margin-top: 12px; border-collapse: collapse; }
+th, td { padding: 9px 8px 9px 0; border-bottom: 1px solid var(--line); text-align: left; }
+th { font-size: 13px; font-weight: 700; color: var(--muted); }
+th:last-child, td:last-child { padding-right: 0; white-space: nowrap; text-align: right; }
+
+/* The search stays in view while the list moves. */
+#plugins .tools { position: sticky; top: 0; display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 12px -28px 0; padding: 12px 28px; background: var(--paper); border-bottom: 1px solid var(--line); }
+#plugins .tools[hidden] { display: none; }
+#plugins input { min-width: 200px; border: 2px solid var(--line); }
+.vendors { display: flex; }
+.vendors button + button { margin-left: -2px; }
+.vendors button[aria-pressed="true"] { color: #fff !important; background: var(--blue) !important; }
+#plugins .vendor { padding-right: 20px; white-space: nowrap; font-weight: 600; }
+#plugins input::placeholder { color: var(--muted); }
+#plugins .tools:not([hidden]) + .list { min-height: 46vh; }
+#plugins .others { margin: 14px 0 0; padding-left: 12px; font-size: 14px; color: var(--muted); border-left: 3px solid var(--gold); }
+#plugins small { display: block; font-size: 13.5px; color: var(--muted); }
+
+#about .columns { display: flex; align-items: center; gap: 28px; }
+#about .columns p { margin: 0 0 10px; }
+#about .partner { display: block; width: 170px; height: auto; }
+
+#question { width: min(500px, 94vw); }
+#question p:not(.more) { white-space: pre-line; }
+#question form { display: flex; flex-wrap: wrap; gap: 8px; }
+#question-field { flex: 1 0 100%; margin-bottom: 8px; }
+#question-field[hidden] { display: none; }
+
+#copies td { white-space: nowrap; }
+#copies td:first-child { white-space: normal; overflow-wrap: anywhere; }
+#this-glpi p { display: flex; flex-wrap: wrap; gap: 8px; }
+#space { margin-top: 12px; color: var(--muted); }
+#saved-data-error { color: var(--bad); }
+
+@media (max-width: 640px) {
+  #about .columns { flex-direction: column; }
+  #notice { flex-basis: 100%; order: 1; }
+  #notice:empty { display: none; }
+  h1 { margin-right: 0; }
+  #start, #splash { --logo: 150vw; }
+  #start-versions { grid-template-columns: 1fr 1fr; gap: 10px; }
+  #start-versions button { padding: 10px 12px; }
+  dialog { padding: 0 18px 28px; }
+  dialog .brand { gap: 12px; margin: 0 -18px 18px; padding: 14px 18px; }
+  dialog .brand .mark { width: 46px; height: 46px; }
+  dialog .brand a, dialog .brand a img { height: 17px; }
+  dialog h2 { font-size: 20px; }
+  .window .brand { margin-bottom: 22px; }
+  .window .brand .mark { width: 60px; height: 60px; }
+  .window .brand strong { font-size: 18px; }
+  /* The vendor goes below the description. */
+  #plugins thead { display: none; }
+  #plugins tr { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  #plugins td { padding: 0; border: 0; }
+  #plugins .vendor { font-size: 13px; }
+  #plugins td:last-child { grid-area: 1 / 2 / 3; }
+  .vendors { flex: 1 0 100%; }
+  .vendors button { flex: 1; }
+  /* Each GLPI and each copy takes two lines: what it is, and its buttons. */
+  #saved-data thead { display: none; }
+  #saved-data tr { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  #saved-data td { padding: 0; border: 0; }
+  #saved-data td:first-child { flex: 1 0 100%; font-weight: 700; }
+  #saved-data td:last-child { flex: 1 0 100%; margin-top: 4px; text-align: left; }
+  dialog .more, #plugins .tools { margin-inline: -18px; padding-inline: 18px; }
+}

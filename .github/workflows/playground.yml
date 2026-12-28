@@ -1,0 +1,208 @@
+name: Playground
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # Looks for new releases of GLPI and of the plugins every day.
+  schedule:
+    - cron: '23 5 * * *'
+
+concurrency:
+  group: playground-${{ github.ref }}
+  # A new push to a pull request makes the run before useless.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # What the published site needs. Set the variable PLAYGROUND_PUBLISH to true in Settings > Secrets and variables >
+  # Actions > Variables to publish, and choose GitHub Actions in Settings > Pages > Source.
+  check:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.PLAYGROUND_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+      actions: write
+    outputs:
+      address: ${{ steps.pages.outputs.base_url }}
+      changed: ${{ steps.changes.outputs.changed }}
+      added: ${{ steps.changes.outputs.added }}
+      beta: ${{ steps.changes.outputs.beta }}
+    steps:
+      # GitHub stops the daily run of public repositories without activity in 60 days: enabling it again is meant to avoid that.
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/playground.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: pages
+        uses: actions/configure-pages@v5
+      - id: changes
+        run: node src/cli.mjs changes --published "$ADDRESS"
+        env:
+          ADDRESS: ${{ steps.pages.outputs.base_url }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+  test:
+    needs: check
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.check.outputs.changed == 'true') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test test/*.test.mjs
+      - run: node src/public-copy.mjs check
+        env:
+          METRICOOL: ${{ vars.METRICOOL }}
+      # The versions that are new in the site too.
+      - run: npm test -- --glpi latest --glpi previous $ADDED
+        env:
+          ADDED: ${{ needs.check.outputs.added }}
+
+  # The last beta of GLPI, when there is one. If it fails, the site is published without it, and the run is marked as failed to know it.
+  beta:
+    needs: check
+    if: ${{ needs.check.outputs.beta != '' && (github.event_name != 'schedule' || needs.check.outputs.changed == 'true') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --glpi "$BETA"
+        env:
+          BETA: ${{ needs.check.outputs.beta }}
+
+  # Only from main, never from develop, and only where the playground is developed: copies each new version to the public repository, which publishes it with this same
+  # file. It does nothing until the variable PUBLIC_REPOSITORY has the name of that repository, such as TICGAL/glpi-playground.
+  copy:
+    needs: test
+    if: ${{ !cancelled() && needs.test.result == 'success' && vars.PUBLIC_REPOSITORY != '' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    concurrency: public-copy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Copy this version
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/public_copy
+          gh api meta --jq '.ssh_keys[] | "github.com " + .' > ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND='ssh -i ~/.ssh/public_copy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes'
+          node src/public-copy.mjs send "git@github.com:$REPOSITORY.git"
+        env:
+          REPOSITORY: ${{ vars.PUBLIC_REPOSITORY }}
+          KEY: ${{ secrets.PUBLIC_REPOSITORY_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          METRICOOL: ${{ vars.METRICOOL }}
+
+  # Each plugin of the list, in a test GLPI: the ones that fail are left out of the site. It runs code of other people, so it has no
+  # permissions, and only a list of files goes out of it.
+  plugins:
+    needs: [check, test]
+    if: ${{ !cancelled() && needs.check.result == 'success' && needs.test.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node src/cli.mjs plugins --failed failed.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: failed-plugins
+          path: failed.json
+
+  # New plugins on GitHub are only proposed, in an issue. Not finding them does not stop the rest.
+  propose:
+    needs: check
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          node src/cli.mjs new-plugins > proposal.md
+          [ -s proposal.md ] || exit 0
+          issue=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+          if [ -z "$issue" ]; then
+            gh issue create --title "$TITLE" --body-file proposal.md
+          elif [ "$(gh issue view "$issue" --json body --jq .body)" != "$(cat proposal.md)" ]; then
+            gh issue edit "$issue" --body-file proposal.md
+          fi
+        env:
+          TITLE: Plugins to accept or reject
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+  # If something fails before, the published site stays as it is.
+  deploy:
+    needs: [check, test, beta, plugins]
+    if: ${{ !cancelled() && needs.check.result == 'success' && needs.test.result == 'success' && needs.plugins.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: failed-plugins
+      - run: npm run web -- --published "$ADDRESS" --failed failed.json $WITHOUT_BETA
+        env:
+          ADDRESS: ${{ needs.check.outputs.address }}
+          WITHOUT_BETA: ${{ needs.beta.result == 'failure' && '--without-beta' || '' }}
+          METRICOOL: ${{ vars.METRICOOL }}
+          GITHUB_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+          include-hidden-files: true
+      - id: pages
+        uses: actions/deploy-pages@v4

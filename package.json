@@ -1,0 +1,50 @@
+{
+  "name": "glpi-playground",
+  "version": "0.10.0",
+  "private": true,
+  "description": "Self-launching GLPI: PHP compiled to WebAssembly and SQLite, in Node.js or in the browser. No PHP, MySQL or Docker needed.",
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "author": "TICGAL (https://www.tic.gal)",
+  "homepage": "https://www.tic.gal",
+  "helpPage": "https://tic.gal/labs/glpi-playground/#help",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "glpi-playground": "src/cli.mjs"
+  },
+  "scripts": {
+    "build": "node src/cli.mjs build",
+    "start": "node src/cli.mjs start",
+    "test": "node src/cli.mjs test",
+    "web": "node src/cli.mjs web",
+    "preview": "node src/cli.mjs preview"
+  },
+  "dependencies": {
+    "@php-wasm/node": "3.1.72",
+    "@php-wasm/node-8-4": "3.1.72",
+    "@php-wasm/universal": "3.1.72",
+    "@php-wasm/util": "3.1.72",
+    "@php-wasm/web": "3.1.72",
+    "@php-wasm/web-8-4": "3.1.72",
+    "bz2": "^1.0.1",
+    "esbuild": "^0.25.0"
+  },
+  "overrides": {
+    "@php-wasm/node-5-2": "npm:empty-npm-package@1.0.0",
+    "@php-wasm/node-7-4": "npm:empty-npm-package@1.0.0",
+    "@php-wasm/node-8-0": "npm:empty-npm-package@1.0.0",
+    "@php-wasm/node-8-1": "npm:empty-npm-package@1.0.0",
+    "@php-wasm/node-8-2": "npm:empty-npm-package@1.0.0",
+    "@php-wasm/node-8-3": "npm:empty-npm-package@1.0.0",
+    "@php-wasm/node-8-5": "npm:empty-npm-package@1.0.0",
+    "@php-wasm/web-5-2": "npm:empty-npm-package@1.0.0",
+    "@php-wasm/web-7-4": "npm:empty-npm-package@1.0.0",
+    "@php-wasm/web-8-0": "npm:empty-npm-package@1.0.0",
+    "@php-wasm/web-8-1": "npm:empty-npm-package@1.0.0",
+    "@php-wasm/web-8-2": "npm:empty-npm-package@1.0.0",
+    "@php-wasm/web-8-3": "npm:empty-npm-package@1.0.0",
+    "@php-wasm/web-8-5": "npm:empty-npm-package@1.0.0"
+  }
+}

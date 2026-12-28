@@ -1,0 +1,30 @@
+{
+  "groups": [
+    {"name": "TICGAL", "owner": "TICGAL"},
+    {"name": "Teclib'", "owner": "pluginsGLPI", "also": [{"repository": "glpi-project/glpi-inventory-plugin", "key": "glpiinventory"}]}
+  ],
+  "exclude": ["carbon", "escalade", "sccm"],
+  "details": {
+    "actualtime": {"name": "ActualTime", "page": "https://tic.gal/glpi/glpi-plugins/actualtime-the-time-tracking-plugin-for-glpi/", "pages": {"es": "https://tic.gal/es/glpi/glpi-plugins/actualtime/", "gl": "https://tic.gal/gl/glpi/glpi-plugins/actualtime/"}},
+    "costs": {"name": "Costs", "page": "https://tic.gal/glpi/glpi-plugins/costs-the-glpi-cost-control-plugin/", "pages": {"es": "https://tic.gal/es/glpi/glpi-plugins/costs/", "gl": "https://tic.gal/gl/glpi/glpi-plugins/costs/"}},
+    "taskdrop": {"name": "Task'n'Drop", "page": "https://tic.gal/glpi/glpi-plugins/taskndrop-easy-task-scheduling-for-glpi/", "pages": {"es": "https://tic.gal/es/glpi/glpi-plugins/taskndrop/", "gl": "https://tic.gal/gl/glpi/glpi-plugins/taskndrop/"}},
+    "yagp": {"name": "YAGP", "page": "https://tic.gal/glpi/glpi-plugins/yagp-yet-another-glpi-plugin/", "pages": {"es": "https://tic.gal/es/glpi/glpi-plugins/yagp/", "gl": "https://tic.gal/gl/glpi/glpi-plugins/yagp/"}},
+    "footer": {"name": "Footer", "page": "https://tic.gal/glpi/glpi-plugins/footer/", "pages": {"es": "https://tic.gal/es/glpi/glpi-plugins/footer/", "gl": "https://tic.gal/gl/glpi/glpi-plugins/footer/"}},
+    "accesstransparency": {"name": "Access Transparency", "page": "https://tic.gal/glpi/glpi-plugins/access-transparency/", "pages": {"es": "https://tic.gal/es/glpi/glpi-plugins/access-transparency/", "gl": "https://tic.gal/gl/glpi/glpi-plugins/access-transparency/"}},
+    "moregroups": {"name": "More Groups", "page": "https://tic.gal/glpi/glpi-plugins/moregroups/", "pages": {"es": "https://tic.gal/es/glpi/glpi-plugins/more-groups/", "gl": "https://tic.gal/gl/glpi/glpi-plugins/more-groups/"}},
+    "moresecurity": {"name": "More Security", "page": "https://tic.gal/glpi/glpi-plugins/more-security/", "pages": {"es": "https://tic.gal/es/glpi/glpi-plugins/more-security/", "gl": "https://tic.gal/gl/glpi/glpi-plugins/more-security/"}},
+    "stamp": {"name": "Stamp", "page": "https://tic.gal/glpi/glpi-plugins/stamp/", "pages": {"es": "https://tic.gal/es/glpi/glpi-plugins/stamp/", "gl": "https://tic.gal/gl/glpi/glpi-plugins/stamp/"}},
+    "geolocation": {"name": "Geolocation", "page": "https://tic.gal/glpi/glpi-plugins/geolocation/", "pages": {"es": "https://tic.gal/es/glpi/glpi-plugins/geolocation/", "gl": "https://tic.gal/gl/glpi/glpi-plugins/geolocation/"}},
+    "gdrive": {"name": "GDrive", "page": "https://tic.gal/glpi/glpi-integrations/gdrive-a-glpi-and-google-drive-integration-plugin/", "pages": {"es": "https://tic.gal/es/glpi/glpi-integrations/gdrive-un-complemento-de-integracion-de-glpi-y-google-drive/", "gl": "https://tic.gal/gl/glpi/integracions-de-glpi/gdrive-un-complemento-de-integracion-entre-glpi-e-google-drive-2/"}, "note": "gdrive"},
+    "borgbase": {"name": "Borgbase", "page": "https://tic.gal/borgbase-for-glpi-a-backup-integration/", "pages": {"es": "https://tic.gal/es/borgbase-for-glpi-una-integracion-de-backup/", "gl": "https://tic.gal/gl/borgbase-for-glpi-unha-integracion-de-off-site-backup/"}, "note": "connect", "service": "Borgbase"},
+    "onetimesecret": {"name": "One-Time Secret", "page": "https://tic.gal/glpi/glpi-integrations/one-time-secret-integration/", "pages": {"es": "https://tic.gal/es/glpi/glpi-integrations/integracion-one-time-secret/", "gl": "https://tic.gal/gl/glpi/integracions-de-glpi/integracion-de-one-time-secret/"}, "note": "connect", "service": "One-Time Secret"},
+    "jsaddons": {"name": "JS Addons", "page": "https://tic.gal/glpi/glpi-plugins/js-addons-analytics-chat-and-more-on-your-glpi/", "pages": {"es": "https://tic.gal/es/glpi/glpi-plugins/js-addons/", "gl": "https://tic.gal/gl/glpi/glpi-plugins/js-addons/"}, "note": "jsaddons"},
+    "mfa": {"name": "MFA", "page": "https://tic.gal/mfa-for-glpi-does-exactly-what-you-think/", "pages": {"es": "https://tic.gal/es/mfa-for-glpi-hace-lo-que-imaginas/", "gl": "https://tic.gal/gl/mfa-for-glpi-fai-xusto-o-que-pensas/"}, "note": "mfa"},
+    "gappessentials": {"name": "Gapp Essentials", "page": "https://tic.gal/glpi/glpi-plugins/gapp-essentials-a-gapp-glpi-companion/", "pages": {"es": "https://tic.gal/es/glpi/glpi-plugins/gapp-essentials/", "gl": "https://tic.gal/gl/glpi/glpi-plugins/gapp-essentials/"}, "note": "gappessentials"},
+    "centreon": {"note": "connect", "service": "Centreon"},
+    "glpiinventory": {"note": "glpiinventory"},
+    "metabase": {"note": "connect", "service": "Metabase"},
+    "oauthimap": {"note": "oauthimap"},
+    "ocsinventoryng": {"note": "connect", "service": "OCS Inventory"}
+  }
+}

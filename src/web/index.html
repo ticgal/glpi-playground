@@ -1,0 +1,107 @@
+<!doctype html>
+<!--
+ GLPI Playground
+ Copyright (C) 2026 by the TICGAL Team.
+ https://www.tic.gal
+ LICENSE
+ This file is part of GLPI Playground.
+ GLPI Playground is free software; you can redistribute it and/or modify
+ it under the terms of the GNU Affero General Public License as published by
+ the Free Software Foundation; either version 3 of the License, or
+ (at your option) any later version.
+ GLPI Playground is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU Affero General Public License for more details.
+ You should have received a copy of the GNU Affero General Public License
+ along with GLPI Playground. If not, see <http://www.gnu.org/licenses/>.
+ @package   glpi-playground
+ @author    the TICGAL team
+ @copyright Copyright (c) 2026 TICGAL team
+ @license   AGPL License 3.0 or (at your option) any later version
+            http://www.gnu.org/licenses/agpl-3.0-standalone.html
+ @link      https://www.tic.gal
+ @since     2026
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GLPI Playground</title>
+<link rel="icon" href="app/icon.png">
+<link rel="stylesheet" href="app/style.css">
+</head>
+<body>
+<header>
+  <a id="logo" data-site href="https://www.tic.gal" target="_blank" rel="noopener"><img src="app/logo.svg" alt="TICGAL"></a>
+  <span id="notice" role="status"></span>
+  <h1><a data-site href="{{homepage}}" target="_blank" rel="noopener">GLPI Playground</a> <span>v{{version}}</span></h1>
+  <a href="https://www.glpi-project.org/" target="_blank" rel="noopener nofollow" data-t="bar.credit"></a>
+  <select id="version" data-t-label="bar.version"></select>
+  <!-- ti-puzzle, the icon of the plugins in GLPI: Tabler Icons, MIT License -->
+  <button id="plugin" class="icon" data-t-title="bar.plugin" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3a1 1 0 0 0 1 -1v-1a2 2 0 0 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 1 0 4h-1a1 1 0 0 0 -1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-1a2 2 0 0 0 -4 0v1a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h1a2 2 0 0 0 0 -4h-1a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1"/></svg></button>
+  <input id="file" type="file" accept=".zip,.tar,.tgz,.gz,.bz2" hidden>
+  <strong id="unsaved" hidden data-t="bar.unsaved"></strong>
+  <label class="button icon" data-t-title="bar.user"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg><select id="user" data-t-label="bar.user" disabled></select></label>
+  <button id="data" class="icon" data-t-title="bar.data"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></button>
+  <label class="button icon" data-t-title="bar.language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3c-5 5.5-5 12.5 0 18M12 3c5 5.5 5 12.5 0 18"/></svg><select id="language" data-t-label="bar.language"></select></label>
+  <a class="button icon" href="{{helpPage}}" target="_blank" rel="noopener" data-t-title="bar.help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.7v.1"/></svg></a>
+  <button class="icon about" data-t-title="bar.about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.1"/></svg></button>
+  <button id="fold" class="icon" data-t-title="bar.hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+</header>
+<button id="unfold" data-t-title="bar.show" hidden><img src="app/symbol.svg" alt=""></button>
+<main>
+  <div id="start" hidden><section class="window" aria-labelledby="start-title">
+    <h2 id="start-title" data-t="start.title"></h2>
+    <p data-t="start.text"></p>
+    <div id="start-versions"></div>
+    <p id="start-ended" class="note" hidden data-t="start.upgrade"><a data-site href="https://tic.gal/glpi/" target="_blank" rel="noopener"></a></p>
+    <p class="note"><span data-t="start.note"></span> <button class="link about" data-t="bar.about"></button></p>
+  </section></div>
+  <div id="splash" hidden><div>
+    <h2 data-t="loading.title"></h2>
+    <p data-t="loading.text"></p>
+    <progress id="bar" max="1" value="0" aria-labelledby="step"></progress>
+    <p id="step" role="status"></p>
+    <button id="retry" hidden data-t="loading.retry"></button>
+    <p id="credits"><span data-t="loading.credits"><a data-site href="https://www.tic.gal" target="_blank" rel="noopener"></a></span><!-- source --></p>
+  </div></div>
+</main>
+<dialog id="saved-data" aria-labelledby="saved-data-title">
+  <h2 id="saved-data-title" data-t="bar.data"></h2>
+  <div id="this-glpi">
+  <h3 data-t="data.this"></h3>
+  <p><button id="copy" class="main" disabled data-t="data.copy"></button> <button id="download" disabled data-t="data.download"></button> <button id="import" disabled data-t="data.import"></button> <button id="reset" disabled data-t="data.reset"></button></p>
+  </div>
+  <input id="import-file" type="file" accept=".zip" hidden>
+  <h3 data-t="data.saved"></h3>
+  <p id="saved-data-empty" data-t="data.empty"></p>
+  <table id="saved-versions">
+    <thead><tr><th>GLPI</th><th data-t="data.lastSaved"></th><th data-t="data.size"></th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <h3 data-t="data.copies"></h3>
+  <p id="copies-empty" data-t="data.copiesEmpty"></p>
+  <table id="copies">
+    <thead><tr><th data-t="data.name"></th><th>GLPI</th><th data-t="data.savedAt"></th><th data-t="data.size"></th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p id="space"></p>
+  <p id="saved-data-working" role="status" hidden data-t="data.working"></p>
+  <p id="saved-data-error" role="alert"></p>
+  <form method="dialog"><button autofocus data-t="window.close"></button></form>
+</dialog>
+<dialog id="question" aria-labelledby="question-title" aria-describedby="question-text">
+  <h2 id="question-title"></h2>
+  <p id="question-text"></p>
+  <form method="dialog">
+    <label id="question-field"><span data-t="data.name"></span> <input id="question-name" maxlength="60" autocomplete="off"></label>
+    <button id="question-yes" class="main" value="yes"></button>
+    <button id="question-other" value="other"></button>
+    <button id="question-cancel" type="button" data-t="window.cancel"></button>
+  </form>
+</dialog>
+{{about}}
+<script type="module" src="app/main.js"></script>
+</body>
+</html>
