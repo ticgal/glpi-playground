@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------------
  * GLPI Playground
  * Copyright (C) 2026 by the TICGAL Team.
- * https://www.tic.gal
+ * https://tic.gal
  * -------------------------------------------------------------------------
  * LICENSE
  * This file is part of GLPI Playground.
@@ -22,13 +22,14 @@
  * @copyright Copyright (c) 2026 TICGAL team
  * @license   AGPL License 3.0 or (at your option) any later version
  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- * @link      https://www.tic.gal
+ * @link      https://tic.gal
  * @since     2026
  * -------------------------------------------------------------------------
  */
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { knownResult } from '../src/check-plugins.mjs';
 import { readRange, readTag } from '../src/plugins.mjs';
 import { plan } from '../src/update.mjs';
 import { compare, currentBeta, isSupported, recentVersions } from '../src/versions.mjs';
@@ -87,14 +88,14 @@ test('the tags with two numbers', () => {
 
 const releases = ['12.0.3', '12.0.2', '12.0.1', '12.0.0', '11.0.14', '11.0.13', '11.0.12', '11.0.1', '11.0.0', '10.0.28', '10.0.27', '10.0.1'];
 
-test('two releases and x.0.1 of the supported majors, and the last release of the one before', () => {
-  assert.deepEqual(recentVersions(releases), ['12.0.3', '12.0.2', '12.0.1', '11.0.14', '11.0.13', '11.0.1', '10.0.28']);
+test('two releases of the newest major, the last release and x.0.0 of the one before, and the last release of the one before them', () => {
+  assert.deepEqual(recentVersions(releases), ['12.0.3', '12.0.2', '12.0.0', '11.0.14', '11.0.0', '10.0.28']);
   assert.deepEqual(releases.filter((version) => !isSupported(version, releases)), ['10.0.28', '10.0.27', '10.0.1']);
 });
 
 test('the first release of a new major ends the support of another one, and the oldest leaves', () => {
   const later = ['13.0.0', ...releases];
-  assert.deepEqual(recentVersions(later), ['13.0.0', '12.0.3', '12.0.2', '12.0.1', '11.0.14']);
+  assert.deepEqual(recentVersions(later), ['13.0.0', '12.0.3', '12.0.0', '11.0.14']);
   assert.equal(isSupported('11.0.14', later), false);
   assert.equal(isSupported('12.0.3', later), true);
 });
@@ -131,4 +132,16 @@ test('a beta that fails stays out, and it is not a change every day', () => {
   const published = { ...site, failedBeta: '13.0.0-beta1' };
   assert.equal(plan(published, versions, today).changed, false);
   assert.equal(plan(published, ['13.0.0-beta2', ...site.versions], today).changed, true);
+});
+
+test('a plugin is tested again only when its file, the GLPI or what runs it change', () => {
+  const now = { glpi: '12.0.3', engine: 'e' };
+  const before = { ...now, passed: { 'costs-5.0.0.tar.bz2': 'a' }, failed: { 'tag-1.0.0.tar.bz2': 'b' } };
+  assert.equal(knownResult(before, now, 'costs-5.0.0.tar.bz2', 'a'), 'passed');
+  assert.equal(knownResult(before, now, 'tag-1.0.0.tar.bz2', 'b'), 'failed');
+  assert.equal(knownResult(before, now, 'costs-5.0.1.tar.bz2', 'c'), undefined);
+  assert.equal(knownResult(before, now, 'costs-5.0.0.tar.bz2', 'other'), undefined);
+  assert.equal(knownResult(before, { ...now, glpi: '12.0.4' }, 'costs-5.0.0.tar.bz2', 'a'), undefined);
+  assert.equal(knownResult(before, { ...now, engine: 'other' }, 'costs-5.0.0.tar.bz2', 'a'), undefined);
+  assert.equal(knownResult(undefined, now, 'costs-5.0.0.tar.bz2', 'a'), undefined);
 });

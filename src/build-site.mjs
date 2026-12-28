@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------------
  * GLPI Playground
  * Copyright (C) 2026 by the TICGAL Team.
- * https://www.tic.gal
+ * https://tic.gal
  * -------------------------------------------------------------------------
  * LICENSE
  * This file is part of GLPI Playground.
@@ -22,7 +22,7 @@
  * @copyright Copyright (c) 2026 TICGAL team
  * @license   AGPL License 3.0 or (at your option) any later version
  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- * @link      https://www.tic.gal
+ * @link      https://tic.gal
  * @since     2026
  * -------------------------------------------------------------------------
  */
@@ -33,7 +33,7 @@ import zlib from 'node:zlib';
 import { createHash } from 'node:crypto';
 import esbuild from 'esbuild';
 import { ROOT, cacheDir, siteDir } from './config.mjs';
-import { download, findPlugins, releaseFiles } from './plugins.mjs';
+import { download, findPlugins, hashOf, releaseFiles } from './plugins.mjs';
 import { readPage } from './serve.mjs';
 import { isBeta, isSupported } from './versions.mjs';
 
@@ -123,19 +123,24 @@ function buildVersion(dir, target, languages, toPublish) {
 }
 
 /** `leaving`: last day of the versions that are only for the browsers with data in them. `metricool`: code of the visits counter. `toPublish`: refuse what must not be public. */
-export async function buildSite(instances, { languages, leaving = {}, metricool = '', toPublish = false, failed = [], failedBeta }) {
+export async function buildSite(instances, { languages, leaving = {}, metricool = '', toPublish = false, tested, failedBeta }) {
   // Apart, so that dist/ always has a whole site, also if this stops before the end.
   const target = path.join(cacheDir, 'site');
   fs.rmSync(target, { recursive: true, force: true });
   fs.mkdirSync(path.join(target, 'static'), { recursive: true });
   const listed = await findPlugins(instances.map(({ version }) => version));
   // The ones that failed their test are left out of the page, and not of versions.json: until there is a new release, nothing changes.
-  const found = listed.filter(({ files }) => !Object.values(files).some(({ file }) => failed.includes(file)));
+  const found = listed.filter(({ files }) => !Object.values(files).some(({ file }) => tested?.failed[file]));
   if (found.length) console.log(`Adding ${found.length} plugins…`);
   fs.mkdirSync(path.join(target, 'plugins'));
   const plugins = (await Promise.all(found.map(async (plugin) => {
     try {
-      for (const release of Object.values(plugin.files)) fs.copyFileSync(await download(release), path.join(target, 'plugins', release.file));
+      for (const release of Object.values(plugin.files)) {
+        const file = await download(release);
+        // It came out after the test: it enters the next time.
+        if (tested && tested.passed[release.file] !== hashOf(file)) throw new Error(`${release.file} is not tested`);
+        fs.copyFileSync(file, path.join(target, 'plugins', release.file));
+      }
       return plugin;
     } catch (error) {
       console.warn(`${plugin.name} is not in the list of plugins: ${error.message}`);
@@ -193,7 +198,7 @@ export async function buildSite(instances, { languages, leaving = {}, metricool 
   // For the next update: see update.mjs.
   const offered = versions.filter(({ until }) => !until).map(({ version }) => version);
   fs.writeFileSync(path.join(target, 'versions.json'),
-    JSON.stringify({ playground, versions: offered, leaving, failedBeta, plugins: releaseFiles(listed.filter((plugin) => plugins.includes(plugin) || !found.includes(plugin)), offered) }));
+    JSON.stringify({ playground, versions: offered, leaving, failedBeta, tested, plugins: releaseFiles(listed.filter((plugin) => plugins.includes(plugin) || !found.includes(plugin)), offered) }));
   // GitHub Pages: publish files whose name starts with "_" too.
   fs.writeFileSync(path.join(target, '.nojekyll'), '');
 

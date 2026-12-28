@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------------
  * GLPI Playground
  * Copyright (C) 2026 by the TICGAL Team.
- * https://www.tic.gal
+ * https://tic.gal
  * -------------------------------------------------------------------------
  * LICENSE
  * This file is part of GLPI Playground.
@@ -22,7 +22,7 @@
  * @copyright Copyright (c) 2026 TICGAL team
  * @license   AGPL License 3.0 or (at your option) any later version
  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- * @link      https://www.tic.gal
+ * @link      https://tic.gal
  * @since     2026
  * -------------------------------------------------------------------------
  */
@@ -94,7 +94,10 @@ export function resetDatabase(dir) {
 export function readPage(name) {
   const settings = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const read = (file) => fs.readFileSync(path.join(ROOT, 'src/web', file), 'utf8');
-  return read(name).replace('{{about}}', () => read('about.html')).replace(/\{\{(version|homepage|helpPage)\}\}/g, (_, key) => settings[key]);
+  return read(name)
+    .replace('{{about}}', () => read('about.html'))
+    .replaceAll('{{legal}}', () => read('legal.html'))
+    .replace(/\{\{(version|homepage|helpPage)\}\}/g, (_, key) => settings[key]);
 }
 
 /**

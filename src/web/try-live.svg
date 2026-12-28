@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" width="360" height="80" role="img" aria-label="Try it live">
+<rect x="1" y="1" width="358" height="78" rx="16" fill="#2a5698" stroke="#fff" stroke-width="2"/>
+<path fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round" d="M72 25v30l25-15z"/>
+<text x="206" y="51" fill="#fff" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="32" font-weight="700" text-anchor="middle">Try it live</text>
+</svg>

@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------------
  * GLPI Playground
  * Copyright (C) 2026 by the TICGAL Team.
- * https://www.tic.gal
+ * https://tic.gal
  * -------------------------------------------------------------------------
  * LICENSE
  * This file is part of GLPI Playground.
@@ -22,7 +22,7 @@
  * @copyright Copyright (c) 2026 TICGAL team
  * @license   AGPL License 3.0 or (at your option) any later version
  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- * @link      https://www.tic.gal
+ * @link      https://tic.gal
  * @since     2026
  * -------------------------------------------------------------------------
  */

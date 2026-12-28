@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------------
  * GLPI Playground
  * Copyright (C) 2026 by the TICGAL Team.
- * https://www.tic.gal
+ * https://tic.gal
  * -------------------------------------------------------------------------
  * LICENSE
  * This file is part of GLPI Playground.
@@ -22,7 +22,7 @@
  * @copyright Copyright (c) 2026 TICGAL team
  * @license   AGPL License 3.0 or (at your option) any later version
  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- * @link      https://www.tic.gal
+ * @link      https://tic.gal
  * @since     2026
  * -------------------------------------------------------------------------
  */
@@ -36,6 +36,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { ROOT, cacheDir } from './config.mjs';
@@ -165,6 +166,9 @@ export async function findPlugins(versions, { strict = false } = {}) {
   })).filter(({ files }) => Object.keys(files).length)
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 }
+
+/** What tells a file from another one with the same name. */
+export const hashOf = (file) => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 /** Downloads a release, once. Resolves to its path. */
 export async function download({ url, file }) {

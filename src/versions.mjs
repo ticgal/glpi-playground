@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------------
  * GLPI Playground
  * Copyright (C) 2026 by the TICGAL Team.
- * https://www.tic.gal
+ * https://tic.gal
  * -------------------------------------------------------------------------
  * LICENSE
  * This file is part of GLPI Playground.
@@ -22,7 +22,7 @@
  * @copyright Copyright (c) 2026 TICGAL team
  * @license   AGPL License 3.0 or (at your option) any later version
  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- * @link      https://www.tic.gal
+ * @link      https://tic.gal
  * @since     2026
  * -------------------------------------------------------------------------
  */
@@ -76,12 +76,12 @@ const major = (version) => version.split('.')[0];
 export const isSupported = (version, offered = offeredVersions()) => isBeta(version) || [...new Set(offered.map(major))].slice(0, 2).includes(major(version));
 
 /**
- * What the browser version includes by default, newest first: the last two releases and x.0.1 of each of the two supported majors,
- * and only the last release of the one before them.
+ * What the browser version includes by default, newest first: the last two releases of the newest major, the last release and x.0.0
+ * of the one before it, and only the last release of the one before them.
  */
 export function recentVersions(offered = offeredVersions()) {
   const majors = Map.groupBy(offered, major);
-  return [...majors.values()].slice(0, 3).flatMap((versions, age) => versions.filter((version, i) => i === 0 || (age < 2 && (i === 1 || version.endsWith('.0.1')))));
+  return [...majors.values()].slice(0, 3).flatMap((versions, age) => versions.filter((version, i) => i === 0 || (age === 0 && i === 1) || (age < 2 && version.endsWith('.0.0'))));
 }
 
 /** The last beta or release candidate of a major without a stable release, if there is one. */

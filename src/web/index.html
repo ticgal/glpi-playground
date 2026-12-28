@@ -2,7 +2,7 @@
 <!--
  GLPI Playground
  Copyright (C) 2026 by the TICGAL Team.
- https://www.tic.gal
+ https://tic.gal
  LICENSE
  This file is part of GLPI Playground.
  GLPI Playground is free software; you can redistribute it and/or modify
@@ -20,7 +20,7 @@
  @copyright Copyright (c) 2026 TICGAL team
  @license   AGPL License 3.0 or (at your option) any later version
             http://www.gnu.org/licenses/agpl-3.0-standalone.html
- @link      https://www.tic.gal
+ @link      https://tic.gal
  @since     2026
 -->
 <html lang="en">
@@ -33,10 +33,10 @@
 </head>
 <body>
 <header>
-  <a id="logo" data-site href="https://www.tic.gal" target="_blank" rel="noopener"><img src="app/logo.svg" alt="TICGAL"></a>
+  <a id="logo" data-site href="https://tic.gal" target="_blank" rel="noopener"><img src="app/logo.svg" alt="TICGAL"></a>
   <span id="notice" role="status"></span>
   <h1><a data-site href="{{homepage}}" target="_blank" rel="noopener">GLPI Playground</a> <span>v{{version}}</span></h1>
-  <a href="https://www.glpi-project.org/" target="_blank" rel="noopener nofollow" data-t="bar.credit"></a>
+  <a href="https://www.glpi-project.org/" target="_blank" rel="noopener nofollow" lang="en" translate="no">GLPI developed by Teclib'</a>
   <select id="version" data-t-label="bar.version"></select>
   <!-- ti-puzzle, the icon of the plugins in GLPI: Tabler Icons, MIT License -->
   <button id="plugin" class="icon" data-t-title="bar.plugin" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3a1 1 0 0 0 1 -1v-1a2 2 0 0 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 1 0 4h-1a1 1 0 0 0 -1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-1a2 2 0 0 0 -4 0v1a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h1a2 2 0 0 0 0 -4h-1a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1"/></svg></button>
@@ -52,11 +52,12 @@
 <button id="unfold" data-t-title="bar.show" hidden><img src="app/symbol.svg" alt=""></button>
 <main>
   <div id="start" hidden><section class="window" aria-labelledby="start-title">
+    <p class="tagline" data-t="start.tagline"></p>
     <h2 id="start-title" data-t="start.title"></h2>
     <p data-t="start.text"></p>
     <div id="start-versions"></div>
-    <p id="start-ended" class="note" hidden data-t="start.upgrade"><a data-site href="https://tic.gal/glpi/" target="_blank" rel="noopener"></a></p>
     <p class="note"><span data-t="start.note"></span> <button class="link about" data-t="bar.about"></button></p>
+    {{legal}}
   </section></div>
   <div id="splash" hidden><div>
     <h2 data-t="loading.title"></h2>
@@ -64,9 +65,20 @@
     <progress id="bar" max="1" value="0" aria-labelledby="step"></progress>
     <p id="step" role="status"></p>
     <button id="retry" hidden data-t="loading.retry"></button>
-    <p id="credits"><span data-t="loading.credits"><a data-site href="https://www.tic.gal" target="_blank" rel="noopener"></a></span><!-- source --></p>
+    <p id="credits"><span data-t="loading.credits"><a data-site href="https://tic.gal" target="_blank" rel="noopener"></a></span><!-- source --></p>
+    {{legal}}
   </div></div>
 </main>
+<aside id="analytics" aria-labelledby="analytics-title" hidden>
+  <div>
+    <h2 id="analytics-title" tabindex="-1" data-t="analytics.title"></h2>
+    <p><span data-t="analytics.text"></span> <a data-site href="https://tic.gal/privacy/" data-gl="gl/privacidade/" target="_blank" rel="noopener" data-t="about.privacy"></a></p>
+  </div>
+  <div class="choices">
+    <button id="analytics-reject" data-t="analytics.reject"></button>
+    <button id="analytics-accept" data-t="analytics.accept"></button>
+  </div>
+</aside>
 <dialog id="saved-data" aria-labelledby="saved-data-title">
   <h2 id="saved-data-title" data-t="bar.data"></h2>
   <div id="this-glpi">
@@ -87,6 +99,7 @@
     <tbody></tbody>
   </table>
   <p id="space"></p>
+  <p id="clear-all" hidden><button data-t="data.deleteAll"></button></p>
   <p id="saved-data-working" role="status" hidden data-t="data.working"></p>
   <p id="saved-data-error" role="alert"></p>
   <form method="dialog"><button autofocus data-t="window.close"></button></form>

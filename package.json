@@ -1,13 +1,13 @@
 {
   "name": "glpi-playground",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "private": true,
   "description": "Self-launching GLPI: PHP compiled to WebAssembly and SQLite, in Node.js or in the browser. No PHP, MySQL or Docker needed.",
   "type": "module",
   "license": "AGPL-3.0-or-later",
-  "author": "TICGAL (https://www.tic.gal)",
-  "homepage": "https://www.tic.gal",
-  "helpPage": "https://tic.gal/labs/glpi-playground/#help",
+  "author": "TICGAL (https://tic.gal)",
+  "homepage": "https://tic.gal/labs/glpi-playground/",
+  "helpPage": "https://docs.tic.gal/books/glpi-playground/",
   "engines": {
     "node": ">=22"
   },

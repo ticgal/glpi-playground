@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------------
  * GLPI Playground
  * Copyright (C) 2026 by the TICGAL Team.
- * https://www.tic.gal
+ * https://tic.gal
  * -------------------------------------------------------------------------
  * LICENSE
  * This file is part of GLPI Playground.
@@ -22,13 +22,14 @@
  * @copyright Copyright (c) 2026 TICGAL team
  * @license   AGPL License 3.0 or (at your option) any later version
  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- * @link      https://www.tic.gal
+ * @link      https://tic.gal
  * @since     2026
  * -------------------------------------------------------------------------
  */
 
-import { copies, copySaved, duplicate, forget, list, readDownload, replace, saved as savedFiles } from './storage.js';
+import { copies, copySaved, duplicate, forget, forgetAll, list, readDownload, replace, saved as savedFiles } from './storage.js';
 import { pluginsWindow, showBar } from './bar.js';
+import { setupAnalytics } from './analytics.js';
 import { LANGUAGES, language, onLanguage, showClock, showDay, showMoment, showSize, t, translate } from './texts.js';
 import { fillVersions } from './version-list.js';
 import { unzip, zip } from './zip.js';
@@ -240,7 +241,6 @@ async function chooseVersion() {
     );
     return button;
   }));
-  $('start-ended').hidden = !available.some(({ ended }) => ended);
   $('start').hidden = false;
 }
 
@@ -408,6 +408,7 @@ async function showSavedData() {
       }],
     ]);
   }
+  $('clear-all').hidden = !saved.length && !made.length;
   const { quota, usage } = await navigator.storage?.estimate?.() ?? {};
   const total = [...saved, ...made].reduce((sum, { size }) => sum + (size ?? 0), 0);
   $('space').textContent = total ? [t('data.space', { size: showSize(total) }), quota && t('data.room', { size: showSize(Math.max(quota - usage, 1)) })].filter(Boolean).join(' ') : '';
@@ -528,6 +529,28 @@ async function deleteSavedData(which) {
   await showSavedData();
 }
 
+/** Leaves the browser without saved data: every version and every copy. */
+async function deleteAll() {
+  $('saved-data-error').textContent = '';
+  // Another tab would save its version again.
+  const open = async () => {
+    const mine = owner && `glpi-playground-data-${version}`;
+    const { held } = await navigator.locks.query();
+    const other = held.find(({ name }) => name.startsWith('glpi-playground-data-') && name !== mine);
+    if (other) throw new Error(t('error.closeOther', { version: other.name.slice('glpi-playground-data-'.length) }));
+  };
+  await open();
+  if (!await ask(t('ask.deleteAll'), t('ask.deleteAllText'), t('data.deleteAll'))) return;
+  await open();
+  // It must not save again.
+  worker?.terminate();
+  await forgetAll();
+  // To the start page: the GLPI in use would save a new one.
+  if (version) location.assign(base);
+  else await showSavedData();
+}
+$('clear-all').querySelector('button').onclick = () => inData(deleteAll);
+
 $('data').onclick = () => {
   $('saved-data-error').textContent = '';
   $('saved-data').showModal();
@@ -543,19 +566,11 @@ onLanguage(async () => {
   $('glpi').contentWindow.location.reload();
 });
 $('retry').onclick = () => location.reload();
+setupAnalytics(__METRICOOL__);
 if (version) start().catch(fail);
 else {
   $('this-glpi').hidden = true;
   $('saved-data').addEventListener('close', chooseVersion);
   if (asked) notify(t('start.unknown', { version: asked }), true);
   await chooseVersion();
-}
-
-// Counts the visit in the published site: only this page, and not what people do in GLPI. If it fails, nothing happens.
-const metricool = __METRICOOL__;
-if (metricool && location.protocol === 'https:' && location.hostname !== 'localhost') {
-  const address = new URL(location.href);
-  for (const name of ['user', 'page']) address.searchParams.delete(name);
-  const visit = { hash: metricool, u: address.href, bw: innerWidth, bh: innerHeight, ...(document.referrer && { ref: document.referrer }) };
-  new Image().src = `https://tracker.metricool.com/c3po.jpg?${new URLSearchParams(visit)}`;
 }

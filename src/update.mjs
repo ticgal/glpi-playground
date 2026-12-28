@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------------
  * GLPI Playground
  * Copyright (C) 2026 by the TICGAL Team.
- * https://www.tic.gal
+ * https://tic.gal
  * -------------------------------------------------------------------------
  * LICENSE
  * This file is part of GLPI Playground.
@@ -22,7 +22,7 @@
  * @copyright Copyright (c) 2026 TICGAL team
  * @license   AGPL License 3.0 or (at your option) any later version
  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- * @link      https://www.tic.gal
+ * @link      https://tic.gal
  * @since     2026
  * -------------------------------------------------------------------------
  */
@@ -71,17 +71,26 @@ export function plan(published, versions, today, plugins = published?.plugins ??
   };
 }
 
-/** The plan for the site at this address. Fails when its list or the releases cannot be read: guessing would remove versions. */
-export async function planFor(address, { withoutBeta = false } = {}) {
+/** The versions.json of the site at this address, or null if there is no site yet. */
+export async function readPublished(address) {
   const url = new URL('versions.json', address.endsWith('/') ? address : `${address}/`);
   const response = await fetch(url, { cache: 'no-store' }).catch((error) => {
     throw new Error(`Cannot read ${url}: ${error.cause?.message || error.message}`);
   });
   if (!response.ok && response.status !== 404) throw new Error(`Cannot read ${url} (HTTP ${response.status})`);
-  const published = response.ok ? await response.json() : null;
+  return response.ok ? response.json() : null;
+}
+
+/**
+ * The plan for the site at this address. Fails when its list or the releases cannot be read: guessing would remove versions.
+ * `glpiChanged`: something changes in the versions of GLPI, and not only in the plugins.
+ */
+export async function planFor(address, { withoutBeta = false } = {}) {
+  const published = await readPublished(address);
   const versions = siteVersions({ strict: true });
   const plugins = await findPlugins(versions, { strict: true }).then((found) => releaseFiles(found, versions)).catch((error) => {
     console.warn(`The plugins are not compared this time. ${error.message}`);
   });
-  return plan(published, versions, new Date().toISOString().slice(0, 10), plugins, withoutBeta ? versions.find(isBeta) : undefined);
+  const planWith = (files) => plan(published, versions, new Date().toISOString().slice(0, 10), files, withoutBeta ? versions.find(isBeta) : undefined);
+  return { ...planWith(plugins), glpiChanged: planWith(undefined).changed };
 }

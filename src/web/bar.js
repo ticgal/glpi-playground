@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------------
  * GLPI Playground
  * Copyright (C) 2026 by the TICGAL Team.
- * https://www.tic.gal
+ * https://tic.gal
  * -------------------------------------------------------------------------
  * LICENSE
  * This file is part of GLPI Playground.
@@ -22,7 +22,7 @@
  * @copyright Copyright (c) 2026 TICGAL team
  * @license   AGPL License 3.0 or (at your option) any later version
  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- * @link      https://www.tic.gal
+ * @link      https://tic.gal
  * @since     2026
  * -------------------------------------------------------------------------
  */
@@ -80,6 +80,8 @@ export function brand(dialog) {
   if (dialog.matches('dialog')) {
     name.append(dialog.querySelector('h2'));
     top.append(Object.assign($('logo').cloneNode(true), { id: '' }));
+  } else {
+    name.append(dialog.querySelector('.tagline'));
   }
   dialog.prepend(top);
   const more = create('a', { href: 'https://tic.gal/glpi/', target: '_blank', rel: 'noopener' });
@@ -165,6 +167,7 @@ export function pluginsWindow({ plugins, version, newest, enabled = async () => 
       create('tbody', {}, ...found.map((plugin) => row(plugin, present.includes(plugin.key))))));
   }
   return async () => {
+    dialog.classList.toggle('full', version === newest);
     dialog.showModal();
     if (version !== newest) {
       instead(t('list.newest', { version: newest }));

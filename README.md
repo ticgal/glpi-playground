@@ -1,13 +1,27 @@
 # GLPI Playground
 
+**Your own GLPI, right in your browser.**
+
+<img src="src/web/readme-logo.svg" alt="GLPI Playground logo" height="150" width="150">
+
+[![License](https://img.shields.io/badge/License-GNU%20AGPLv3-blue.svg?style=flat-square)](LICENSE)
+[![Twitter](https://img.shields.io/badge/Twitter-TICGAL-blue.svg?style=flat-square)](https://twitter.com/ticgalcom)
+[![Web](https://img.shields.io/badge/Web-TICGAL-blue.svg?style=flat-square)](https://tic.gal/)
+[![Web](https://img.shields.io/badge/Web-GLPI%20Playground-blue.svg?style=flat-square)](https://tic.gal/labs/glpi-playground/)
+
+<p align="center">
+  <a href="https://glpiplayground.tic.gal/"><img src="src/web/try-live.svg" alt="Try GLPI Playground live" width="360" height="80"></a>
+</p>
+
 GLPI without PHP, MySQL or Docker. PHP runs as WebAssembly and the database is SQLite. It runs in two ways:
 
 - **On your computer**, with Node.js: `npm start`
 - **Inside the browser**, as a static website: `npm run web`
 
-For demos, plugin development and automated tests. **Not for production.**
+**For demos, development and testing only.** GLPI Playground is provided “as is”, without warranty to the extent permitted by law.
+Use sample data. Never use it in production or enter real passwords, personal data or confidential information.
 
-Made by [TICGAL](https://www.tic.gal). This is not an official GLPI project.
+Made by [TICGAL](https://tic.gal). This is not an official GLPI project.
 
 ## Start
 
@@ -32,7 +46,7 @@ Start with `--glpi 11.0.5` to use one that is not in the list. A version you hav
 | `npm start -- --plugin ../myplugin` | Mount, install and enable a plugin. Your changes to its files apply on the next page load |
 | `npm test -- --plugin ../myplugin` | Check GLPI and the plugin on a clean database. Exit code 1 on failure |
 | `npm test -- --plugin ../myplugin --glpi latest --glpi previous` | The same on both versions |
-| `npm run web` | Build the browser version in `dist/`, with the last two releases and the x.0.1 of each of the last three major versions. Wait until it says `dist/ ready`: about one minute, or more the first time. Up to 0.6 GB of disk for each one |
+| `npm run web` | Build the browser version in `dist/`, with the last two releases of the newest major, the last release and x.0.0 of the one before, and the last release of the third. Wait until it says `dist/ ready`: about one minute, or more the first time. Up to 0.6 GB of disk for each one |
 | `npm run web -- --glpi latest` | The same with one version, the fastest |
 | `npm run web -- --glpi all` | The same with every release from 11.0.0 and the last GLPI 10. The first time takes several minutes and 12 GB of disk |
 | `npm run preview` | Open the browser version on http://localhost:8080, after `npm run web` |
@@ -78,10 +92,11 @@ npm start -- --plugin ../myplugin
 | On your computer | In `instances/<version>` | `npm start -- --reset` |
 | In the browser | In the browser's own storage (IndexedDB) | *Data > Reset GLPI* |
 
-Your data is always saved.
+The playground saves changes automatically when storage is available.
 Each GLPI version has its own data, and a new release starts empty: data is not migrated from one to another.
-In the browser, only one tab for each version saves its data: a second one shows *Not saving* in the bar. Your data stays in that browser, and clearing the site's data deletes it.
-*Data* shows what each version keeps in the browser. You can download or delete each one.
+Only one browser tab per GLPI version saves changes automatically. If the bar shows *Not saving*, closing the tab discards unsaved changes.
+Clearing site data deletes all versions and saved copies from the browser. Use *Data > Download* to keep a backup outside the browser.
+*Data* shows what each version keeps in the browser. You can download or delete each one, or choose *Delete all data* to remove every version and copy.
 *Data > Save a copy* keeps your GLPI as it is now, with its data, documents, settings and plugins, and a name. Open a copy to come back to it: the
 playground offers to save what you have first, and the copy does not change. Each one takes at most the space of the GLPI it comes from, about 16 MB when it is new.
 To open a download on your computer, for example of GLPI 12.0.2, run `npm start -- --glpi 12.0.2` once, stop it, and unzip the file in `instances/12.0.2`.
@@ -100,7 +115,7 @@ Work goes to the branch `develop`, with a pull request for each change. To make 
 
 The playground can be developed in a private repository and published from a public one. When a new version gets to `main` and its tests pass, the
 workflow copies it to the public repository, where the same workflow tests it again, builds the site and publishes it. The copy is one commit for each
-version, with its tag: only the files, without the history or the people. `src/public-copy.mjs` sends nothing if it finds keys, e-mail addresses, paths of
+version, with its tag: only the files, without the history, the people or the `docs` folder. `src/public-copy.mjs` sends nothing if it finds keys, e-mail addresses, paths of
 a computer, or a kind of file that is not in its list, nor if somebody has changed the public repository by hand. To set it up:
 
 1. Create the public repository, empty: without README, licence or `.gitignore`. Add the variable `METRICOOL` if you count the visits.
@@ -113,17 +128,25 @@ a computer, or a kind of file that is not in its list, nor if somebody has chang
    by hand. From then on, each copy is published by itself. Do not add that variable to the private one.
 6. Add your own domain when the site already works: while GitHub cannot open it, the workflow stops, because it reads there what is published.
 
-- It includes the last two releases and the x.0.1 of each of the last three major versions, with a selector: 12.0.3, 12.0.2, 12.0.1, 11.0.14,
-  11.0.13, 11.0.1 and 10.0.28 in December 2026. Of GLPI 10 it only has the last release. Visitors only download the version they choose. Run it again when a new GLPI comes out.
+- It includes the last two releases of the newest major, the last release and the x.0.0 of the one before, and the last release of the third, with a selector: 12.0.3, 12.0.2, 12.0.0, 11.0.14,
+  11.0.0 and 10.0.28 in December 2026. Of GLPI 10 it only has the last release. Visitors only download the version they choose. Run it again when a new GLPI comes out.
 - The published site updates itself: every day the workflow looks for new releases of GLPI and of the plugins of the list. If something changes, it tests the new versions and
-  publishes the site. A plugin that fails its test is left out until its next release. If something else fails, the site stays as it is and GitHub sends an email.
-- The list has the last two releases and the x.0.1 of the two majors that GLPI supports, and the last release of the major before them, marked *End of support*.
+  publishes the site. It only tests the plugins that are new, unless the newest GLPI changes, or the code that runs them: then, all of them. Running the workflow by hand also tests all of them. A plugin that fails its test is left out until its next release. If something else fails, the site stays as it is and GitHub sends an email.
+- The list has the last two releases of the newest major supported by GLPI, the last release and the x.0.0 of the one before, and the last release of the major before them, marked *End of support*.
   The first stable release of a new major moves the list by itself.
 - While a new major has only betas or release candidates, the list also has the last one, marked *Beta*. It is never the default one, nor the one of `latest`.
   The next one replaces it, and the stable release too. If it fails its test, the site is published without it.
 - A version that leaves the list stays 30 more days, only for the browsers that have data in it, with a notice to download it.
-- To count the visits with Metricool, add its code (`hash`) in the variable `METRICOOL`. It counts the visits to the page, not what people
-  do in GLPI, and only in the published site. It is off by default.
+- To offer optional visit counting, set the `METRICOOL` variable to its code (`hash`). This is off by default. On HTTPS outside localhost,
+  visitors can accept or reject analytics. Ignoring the banner or rejecting analytics leaves every feature available and sends no visit.
+  The playground remembers acceptance in local storage when available. Rejecting clears any previous acceptance and saves no refusal,
+  so the banner appears on the next visit. Change your choice in *About > Analytics settings*.
+- After acceptance, the playground sends Metricool the site code and page URL without query parameters, fragment or referrer.
+  Metricool uses the IP address to [estimate the visitor’s country and region](https://metricool.com/legal-terms/).
+  Rejecting analytics later stops future visits from being counted.
+- The start screen, loading screen and *About* dialog link to TICGAL’s [legal notice](https://tic.gal/legal-notice/),
+  [privacy policy](https://tic.gal/privacy/) and [cookie policy](https://tic.gal/cookies-policy/). If you host your own site, review
+  `src/web/legal.html` and the notices in `locales/` for your deployment.
 - Repeat `--glpi` to choose others: `npm run web -- --glpi latest --glpi 11.0.5`. The site then has only those versions. Run `npm run web`
   to have all of them again.
 - It has a clean database. The data and encryption keys of your instances are neither published nor changed: each browser creates its own keys.
@@ -155,7 +178,8 @@ If a query fails, set `PLAYGROUND_SQL_LOG=/path/to/file` with a native PHP to lo
 ## Limits
 
 - One request at a time: PHP has a single process.
-- No LDAP, and no IMAP. In the browser there is no network either: no e-mail, no marketplace, no web requests.
+- No LDAP or IMAP. In the browser, PHP cannot send email, use the marketplace or make web requests.
+  The browser still downloads GLPI and plugins, and plugin scripts can contact external services.
 - Automatic actions do not run by themselves in the browser. Start them from *Setup > Automatic actions*.
 - In the browser, synchronous requests (`async: false`) become asynchronous. GLPI's saved dashboard filters are not
   restored because of this, and plugins that wait for the answer of such a request will not get it.
@@ -182,7 +206,7 @@ source: the others have the same keys, and a text that is missing shows in Engli
 In the browser version, GLPI opens in the same language too. This is only for the session: a language saved in GLPI, other than English, goes first.
 With `npm start`, GLPI has its own language selector in the login page.
 
-*About* has the image of TICGAL's GLPI Network certificate, `src/web/platinum-partner.png`: replace it when a new one is issued, as it shows its last day.
+*About* has the image of TICGAL's GLPI Network certificate, `src/web/platinum-partner.png`, without its last day. Replace it if the certificate changes, and remove it if it is not renewed.
 
 The published site links to its source code, which the AGPL asks you to offer to visitors: the workflow uses the address of its own repository, and
 `repository` in `package.json` can have another one.

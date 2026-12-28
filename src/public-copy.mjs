@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------------
  * GLPI Playground
  * Copyright (C) 2026 by the TICGAL Team.
- * https://www.tic.gal
+ * https://tic.gal
  * -------------------------------------------------------------------------
  * LICENSE
  * This file is part of GLPI Playground.
@@ -22,7 +22,7 @@
  * @copyright Copyright (c) 2026 TICGAL team
  * @license   AGPL License 3.0 or (at your option) any later version
  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- * @link      https://www.tic.gal
+ * @link      https://tic.gal
  * @since     2026
  * -------------------------------------------------------------------------
  */
@@ -45,6 +45,12 @@ import { ROOT } from './config.mjs';
 const KNOWN = /(^|\/)(LICENSE|\.gitignore|\.gitattributes)$|\.(mjs|js|cjs|php|json|css|html|svg|md|yml|txt|cnf|dist)$/;
 const IMAGES = /^src\/web\/[\w.-]+\.(png|woff2)$/;
 const PRIVATE_PATHS = /^(instances|dist|docs|\.cache|node_modules)\/|(^|\/)\.env/;
+
+/** The only Markdown files that are sent. A new one stays here until it is added to this list. */
+const PUBLIC_MARKDOWN = new Set(['README.md', 'CHANGELOG.md', 'third-party/mysql-on-sqlite/README.md']);
+
+/** What is in this repository and stays here, the copy goes without it: docs/ and the Markdown that is not in the list. */
+const onlyHere = (name) => /^docs\//.test(name) || (/\.(md|mdx|markdown)$/i.test(name) && !PUBLIC_MARKDOWN.has(name));
 
 const SECRETS = [
   ['a private key', /-----BEGIN [A-Z ]*PRIVATE KEY/],
@@ -82,13 +88,13 @@ export function problems(files, forbidden = {}) {
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1e9, stdio: ['ignore', 'pipe', 'inherit'] }).trim();
 
-/** The files of the last commit: what is not in Git is never sent. */
+/** The files of the last commit that can be sent: not what is not in Git, nor what stays here. */
 export function committedFiles(root = ROOT) {
   return git(root, 'ls-tree', '-r', '-z', 'HEAD').split('\0').filter(Boolean).map((line) => {
     const [, mode, type, hash, name] = line.match(/^(\d+) (\w+) (\w+)\t([^]+)$/);
     if (type !== 'blob' || mode === '120000') throw new Error(`${name} is not a normal file`);
-    return [name, execFileSync('git', ['cat-file', 'blob', hash], { cwd: root, maxBuffer: 1e9 })];
-  });
+    return [name, hash];
+  }).filter(([name]) => !onlyHere(name)).map(([name, hash]) => [name, execFileSync('git', ['cat-file', 'blob', hash], { cwd: root, maxBuffer: 1e9 })]);
 }
 
 function check(root, forbidden) {
@@ -102,6 +108,7 @@ function check(root, forbidden) {
 export function send(remote, { root = ROOT, forbidden } = {}) {
   const files = check(root, forbidden);
   const { version } = JSON.parse(files.find(([name]) => name === 'package.json')[1]);
+  if (/^\d+\.\d+\.\d+-[\w.-]+$/.test(version)) return `${version} is a pre-release: it is not copied`;
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`The version of package.json is not like 1.2.3: ${version}`);
   const tag = `v${version}`;
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'public-copy-'));

@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------------
  * GLPI Playground
  * Copyright (C) 2026 by the TICGAL Team.
- * https://www.tic.gal
+ * https://tic.gal
  * -------------------------------------------------------------------------
  * LICENSE
  * This file is part of GLPI Playground.
@@ -22,7 +22,7 @@
  * @copyright Copyright (c) 2026 TICGAL team
  * @license   AGPL License 3.0 or (at your option) any later version
  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- * @link      https://www.tic.gal
+ * @link      https://tic.gal
  * @since     2026
  * -------------------------------------------------------------------------
  */
@@ -34,13 +34,15 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createSpawnHandler } from '@php-wasm/util';
+import { ROOT } from './config.mjs';
 import { Client, handle, serialize, setUrlCode } from './http.mjs';
 import { installArchive } from './install-archive.mjs';
 import { bootNode } from './node-runtime.mjs';
-import { download, findPlugins } from './plugins.mjs';
+import { download, findPlugins, hashOf } from './plugins.mjs';
 import { resetDatabase } from './serve.mjs';
 
 const PAGES = ['front/central.php', 'front/ticket.php', 'front/ticket.form.php', 'front/computer.php', 'front/computer.form.php?id=1', 'front/plugin.php'];
@@ -97,17 +99,47 @@ async function problemOf(dir, key, release) {
   }
 }
 
-/** Resolves to the files that fail: { 'costs-1.0.0.tar.bz2': 'reason' }. `only`: keys of plugins. */
-export async function checkPlugins(dir, version, only = []) {
-  const failed = {};
+/** What runs the plugins: a change here can break any of them. The rest of the playground, such as its page and its texts, cannot. */
+const ENGINE = ['src/php', 'third-party', 'src/build.mjs', 'src/check-plugins.mjs', 'src/http.mjs', 'src/install-archive.mjs', 'src/node-runtime.mjs'];
+
+/** The same while nothing changes in what runs the plugins. Of package.json, only the packages: not the version of the playground. */
+export function engineHash(root = ROOT) {
+  const { dependencies, overrides } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const hash = createHash('sha256').update(JSON.stringify([dependencies, overrides]));
+  for (const one of ENGINE) {
+    const files = fs.statSync(path.join(root, one)).isDirectory()
+      ? fs.readdirSync(path.join(root, one), { recursive: true }).map((name) => path.join(one, name)).filter((name) => fs.statSync(path.join(root, name)).isFile()).sort() : [one];
+    for (const file of files) hash.update(`\0${file}\0`).update(fs.readFileSync(path.join(root, file)));
+  }
+  return hash.digest('hex');
+}
+
+/** The result that a file already has: 'passed' or 'failed', only if it is the same file, and the same GLPI and engine tested it. */
+export const knownResult = (before, { glpi, engine }, file, hash) => (before?.glpi === glpi && before.engine === engine ? ['passed', 'failed'].find((result) => before[result]?.[file] === hash) : undefined);
+
+/**
+ * Resolves to { glpi, engine, passed: { 'costs-1.0.0.tar.bz2': hash }, failed: { … } }. `only`: keys of plugins. `before`: a result like
+ * this one, of the published site: the files that are in it are not tested again.
+ */
+export async function checkPlugins(dir, version, only = [], before = null) {
+  const tested = { glpi: version, engine: engineHash(), passed: {}, failed: {} };
+  let kept = 0;
   for (const { key, files } of (await findPlugins([version])).filter((plugin) => !only.length || only.includes(plugin.key))) {
     const release = files[version];
+    const hash = hashOf(await download(release));
+    const known = knownResult(before, tested, release.file, hash);
+    if (known) {
+      tested[known][release.file] = hash;
+      kept++;
+      continue;
+    }
     const problem = await problemOf(dir, key, release);
-    if (problem) failed[release.file] = problem.split('\n')[0].slice(0, 300);
-    console.log(`${problem ? 'FAIL' : 'ok  '} ${release.file}${problem ? `: ${failed[release.file]}` : ''}`);
+    tested[problem ? 'failed' : 'passed'][release.file] = hash;
+    console.log(`${problem ? 'FAIL' : 'ok  '} ${release.file}${problem ? `: ${problem.split('\n')[0].slice(0, 300)}` : ''}`);
   }
+  if (kept) console.log(`${kept} plugins were already tested in GLPI ${version}`);
   resetDatabase(dir);
-  return failed;
+  return tested;
 }
 
 if (process.argv[1] === FILE) {

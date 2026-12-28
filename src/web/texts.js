@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------------
  * GLPI Playground
  * Copyright (C) 2026 by the TICGAL Team.
- * https://www.tic.gal
+ * https://tic.gal
  * -------------------------------------------------------------------------
  * LICENSE
  * This file is part of GLPI Playground.
@@ -22,7 +22,7 @@
  * @copyright Copyright (c) 2026 TICGAL team
  * @license   AGPL License 3.0 or (at your option) any later version
  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- * @link      https://www.tic.gal
+ * @link      https://tic.gal
  * @since     2026
  * -------------------------------------------------------------------------
  */
@@ -102,7 +102,7 @@ export function translate(message) {
 }
 
 /** TICGAL's website is also in Spanish and Galician. */
-const site = (address) => (['es', 'gl'].includes(language) ? address.replace(/^https:\/\/(www\.)?tic\.gal\/?/, `https://tic.gal/${language}/`) : address);
+const site = (address) => (['es', 'gl'].includes(language) ? address.replace(/^https:\/\/tic\.gal\/?/, `https://tic.gal/${language}/`) : address);
 
 /**
  * Writes the texts of a part of the page: `data-t` has the key of the text, `data-t-title` the one of the tooltip, and
@@ -124,7 +124,8 @@ export function fillTexts(root = document) {
   for (const element of root.querySelectorAll('[data-t-placeholder]')) element.placeholder = t(element.dataset.tPlaceholder);
   for (const link of root.querySelectorAll('a[data-site]')) {
     link.dataset.site ||= link.href;
-    link.href = site(link.dataset.site);
+    // Some translated pages also have a different slug.
+    link.href = link.dataset[language] ? new URL(link.dataset[language], 'https://tic.gal/') : site(link.dataset.site);
   }
 }
 

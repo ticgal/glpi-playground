@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------------
  * GLPI Playground
  * Copyright (C) 2026 by the TICGAL Team.
- * https://www.tic.gal
+ * https://tic.gal
  * -------------------------------------------------------------------------
  * LICENSE
  * This file is part of GLPI Playground.
@@ -22,7 +22,7 @@
  * @copyright Copyright (c) 2026 TICGAL team
  * @license   AGPL License 3.0 or (at your option) any later version
  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- * @link      https://www.tic.gal
+ * @link      https://tic.gal
  * @since     2026
  * -------------------------------------------------------------------------
  */
@@ -57,6 +57,16 @@ const release = (version) => ({ 'package.json': JSON.stringify({ version }) });
 
 test('the files of the playground can be public', () => assert.deepEqual(problems(committedFiles()), []));
 
+test('the docs folder and the Markdown that is not in the list stay here', () => {
+  const other = path.join(dir, 'with-docs');
+  fs.mkdirSync(path.join(other, 'docs'), { recursive: true });
+  git(other, 'init', '-q');
+  for (const name of ['docs/index.html', 'docs/README.md', 'NOTES.md', 'docs.MD', 'README.md']) fs.writeFileSync(path.join(other, name), 'text');
+  git(other, 'add', '--all');
+  git(other, 'commit', '-q', '-m', 'One');
+  assert.deepEqual(committedFiles(other).map(([name]) => name), ['README.md']);
+});
+
 test('what cannot be public', () => {
   const stops = (name, text, forbidden) => assert.equal(problems([[name, Buffer.from(text)]], forbidden).length, 1, name);
   stops('key.md', `-----BEGIN ${'OPENSSH'} PRIVATE KEY-----`);
@@ -71,15 +81,18 @@ test('what cannot be public', () => {
 });
 
 test('each version is one commit, without the history', () => {
-  commit({ ...release('1.0.0'), 'old.md': 'Old' }, 'A private message');
+  commit({ ...release('1.0.0'), 'old.txt': 'Old' }, 'A private message');
   assert.match(send(open, { root }), /1\.0\.0 is in/);
   assert.match(send(open, { root }), /already has 1\.0\.0/);
-  commit({ 'work.md': 'Work' }, 'Not a new version');
+  commit({ 'work.txt': 'Work' }, 'Not a new version');
   assert.match(send(open, { root }), /already has 1\.0\.0/);
-  commit({ ...release('1.1.0'), 'old.md': null }, 'Another private message');
+  commit(release('1.1.0-beta.1'), 'A beta');
+  assert.match(send(open, { root }), /1\.1\.0-beta\.1 is a pre-release/);
+  assert.equal(git(open, 'tag'), 'v1.0.0');
+  commit({ ...release('1.1.0'), 'old.txt': null }, 'Another private message');
   send(open, { root });
   assert.equal(git(open, 'log', '--format=%an %s', 'main'), 'TICGAL Version 1.1.0\nTICGAL Version 1.0.0');
-  assert.equal(git(open, 'ls-tree', '-r', '--name-only', 'main'), 'package.json\nwork.md');
+  assert.equal(git(open, 'ls-tree', '-r', '--name-only', 'main'), 'package.json\nwork.txt');
   assert.equal(git(open, 'tag'), 'v1.0.0\nv1.1.0');
   assert.doesNotMatch(git(open, 'log', '--all', '--format=%ae %ce %B'), /example\.com|private/);
 });
@@ -94,7 +107,7 @@ test('it stops, and copies nothing', () => {
   // A change that somebody made in the public repository.
   const other = path.join(dir, 'other');
   git(dir, 'clone', '-q', open, other);
-  fs.writeFileSync(path.join(other, 'fix.md'), 'Fix');
+  fs.writeFileSync(path.join(other, 'fix.txt'), 'Fix');
   git(other, 'add', '--all');
   git(other, 'commit', '-q', '-m', 'A fix');
   git(other, 'push', '-q', 'origin', 'main');

@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------------
  * GLPI Playground
  * Copyright (C) 2026 by the TICGAL Team.
- * https://www.tic.gal
+ * https://tic.gal
  * -------------------------------------------------------------------------
  * LICENSE
  * This file is part of GLPI Playground.
@@ -22,7 +22,7 @@
  * @copyright Copyright (c) 2026 TICGAL team
  * @license   AGPL License 3.0 or (at your option) any later version
  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- * @link      https://www.tic.gal
+ * @link      https://tic.gal
  * @since     2026
  * -------------------------------------------------------------------------
  */
@@ -75,9 +75,9 @@ header button, header select, header .button { padding: 3px 8px; }
 #user:disabled { cursor: default; }
 .icon:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
 .folded header { display: none; }
-#unfold { position: fixed; z-index: 1; top: 0; left: 50%; translate: -50%; padding: 3px 12px; line-height: 0; background: var(--paper); border-top: 0; }
+#unfold { position: fixed; z-index: 1; top: 0; left: 50%; translate: -50%; display: flex; align-items: center; justify-content: center; width: 72px; height: 34px; padding: 0; background: var(--paper); border-top: 0; }
 #unfold[hidden] { display: none; }
-#unfold img { height: 18px; }
+#unfold img { display: block; height: 24px; }
 #unsaved { color: var(--bad); white-space: nowrap; }
 
 main { position: relative; flex: 1; min-height: 0; }
@@ -88,12 +88,12 @@ iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff;
 #start, #splash { --logo: min(125vh, 78vw); position: absolute; inset: 0; display: grid; overflow: auto; background: var(--blue); }
 #start[hidden], #splash[hidden] { display: none; }
 #start::before, #splash::before { content: ""; position: fixed; right: calc(var(--logo) * -.16); bottom: calc(var(--logo) * -.2); width: var(--logo); height: var(--logo); background: url(playground.svg) center / contain no-repeat; opacity: .11; pointer-events: none; }
-.window, #splash > div { position: relative; width: min(1080px, 100%); margin: auto; padding: 32px clamp(20px, 6vw, 64px); }
+.window, #splash > div { position: relative; min-width: 0; width: min(1080px, 100%); margin: auto; padding: 32px clamp(20px, 6vw, 64px); }
 .window h2, #splash h2 { font-size: clamp(30px, 5vw, 46px); font-weight: 800; line-height: 1.1; margin: 0 0 12px; }
 .window p, #splash p { max-width: 620px; margin: 0; font-size: 17px; }
-.window .note { font-size: 15px; }
-#start-versions { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px; max-width: 760px; margin: 28px 0; }
-#start-versions button { display: flex; flex-direction: column; padding: 14px 16px; text-align: left; color: #222529; background: #fff; border: 3px solid #fff; }
+.window .note { font-size: 15px; margin-top: 8px; }
+#start-versions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 800px; margin: 28px 0; }
+#start-versions button { display: flex; flex-direction: column; padding: 8px 10px; text-align: left; color: #222529; background: #fff; border: 3px solid #fff; }
 #start-versions button:hover, #start-versions .main { border-color: var(--gold); }
 #start-versions strong { font-size: 20px; font-weight: 800; color: var(--blue); }
 #start-versions small { font-size: 13px; line-height: 1.35; }
@@ -105,6 +105,19 @@ progress::-webkit-progress-value { background: var(--gold); }
 progress::-moz-progress-bar { background: var(--gold); }
 #splash #step { min-height: 24px; margin: 10px 0; }
 #splash #credits { margin: 32px 0 0; font-size: 14px; }
+.legal { margin-top: 16px; }
+.window .legal p, #splash .legal p, #about .legal p { margin: 4px 0; font-size: 14px; }
+.legal .policies { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+#about .analytics-settings { font-weight: 700; }
+
+/* Keep the choice outside the GLPI frame so it never covers the controls. */
+#analytics:not([hidden]) { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px 28px; flex: none; max-height: 45vh; overflow: auto; padding: 16px 20px; border-top: 3px solid var(--gold); background: white; color: #222529; --accent: var(--blue); }
+#analytics > div:first-child { flex: 1 1 440px; max-width: 720px; }
+#analytics h2 { font-size: 17px; margin: 0 0 4px; }
+#analytics p { font-size: 14px; margin: 0; }
+#analytics .choices { display: flex; gap: 12px; }
+#analytics button { flex: 1; min-width: 100px; padding: 9px 14px; font-weight: 700; color: var(--blue); background: white; border: 2px solid var(--blue); }
+#analytics button:hover, #analytics button[aria-pressed="true"] { background: #d5e7f5; }
 
 /* The windows: a blue band with the logo and the title, as the pages of TICGAL's website, and white content. */
 dialog { width: min(800px, 94vw); max-height: 88vh; padding: 0 28px 28px; color: var(--ink); background: var(--paper); border: 0; box-shadow: 0 18px 60px rgb(16 34 62 / .45); }
@@ -119,13 +132,14 @@ dialog h2 { font-size: 25px; font-weight: 800; line-height: 1.15; margin: 0; tex
 .window .brand { margin-bottom: 28px; }
 .window .brand .mark { width: 84px; height: 84px; }
 .window .brand strong { font-size: 21px; font-weight: 700; }
+.window .tagline { color: var(--muted); line-height: 1.3; text-wrap: balance; }
 dialog h3 { display: flex; align-items: center; gap: 12px; margin: 26px 0 8px; font-size: 16px; font-weight: 800; text-transform: uppercase; }
 dialog h3::before { content: ""; width: 28px; height: 3px; background: var(--gold); }
 dialog p { margin: 4px 0; }
 dialog form { margin-top: 24px; }
-dialog button:not(.link) { padding: 7px 14px; font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--blue); border: 2px solid var(--blue); }
+dialog button:not(.link), dialog a.button { padding: 7px 14px; font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--blue); border: 2px solid var(--blue); }
 dialog button.main { color: #fff; background: var(--blue); }
-dialog button:not(.link, :disabled):hover { color: #222529; background: #d5e7f5; border-color: var(--gold); }
+dialog button:not(.link, :disabled):hover, dialog a.button:hover { color: #222529; background: #d5e7f5; border-color: var(--gold); }
 dialog a { font-weight: 700; }
 .more { font-weight: 700; }
 .more a { text-decoration: none; }
@@ -140,6 +154,10 @@ th, td { padding: 9px 8px 9px 0; border-bottom: 1px solid var(--line); text-alig
 th { font-size: 13px; font-weight: 700; color: var(--muted); }
 th:last-child, td:last-child { padding-right: 0; white-space: nowrap; text-align: right; }
 
+/* With the list, the window has always the same size: also while it loads, and with few plugins or none in view. */
+#plugins.full[open] { display: flex; flex-direction: column; height: 88vh; overflow-y: scroll; }
+#plugins.full > * { flex: none; }
+#plugins.full .list { flex: 1 0 auto; }
 /* The search stays in view while the list moves. */
 #plugins .tools { position: sticky; top: 0; display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 12px -28px 0; padding: 12px 28px; background: var(--paper); border-bottom: 1px solid var(--line); }
 #plugins .tools[hidden] { display: none; }
@@ -149,12 +167,12 @@ th:last-child, td:last-child { padding-right: 0; white-space: nowrap; text-align
 .vendors button[aria-pressed="true"] { color: #fff !important; background: var(--blue) !important; }
 #plugins .vendor { padding-right: 20px; white-space: nowrap; font-weight: 600; }
 #plugins input::placeholder { color: var(--muted); }
-#plugins .tools:not([hidden]) + .list { min-height: 46vh; }
 #plugins .others { margin: 14px 0 0; padding-left: 12px; font-size: 14px; color: var(--muted); border-left: 3px solid var(--gold); }
 #plugins small { display: block; font-size: 13.5px; color: var(--muted); }
 
 #about .columns { display: flex; align-items: center; gap: 28px; }
 #about .columns p { margin: 0 0 10px; }
+#about form { display: flex; gap: 8px; }
 #about .partner { display: block; width: 170px; height: auto; }
 
 #question { width: min(500px, 94vw); }
@@ -171,9 +189,19 @@ th:last-child, td:last-child { padding-right: 0; white-space: nowrap; text-align
 
 @media (max-width: 640px) {
   #about .columns { flex-direction: column; }
-  #notice { flex-basis: 100%; order: 1; }
+  #about .brand { flex-wrap: wrap; justify-content: space-between; }
+  #about .brand .name { order: 1; flex-basis: 100%; }
+  #about .brand strong { display: none; }
+  header #notice { flex-basis: 100%; order: 3; }
   #notice:empty { display: none; }
-  h1 { margin-right: 0; }
+  /* Two lines: the logo and the credit, then the GLPI and the buttons. The name is on the first screen and in About. */
+  header { gap: 6px 4px; padding: 6px 10px; }
+  header::after { content: ""; flex-basis: 100%; order: 1; }
+  header > :not(#logo, [lang]) { order: 2; }
+  header h1 { display: none; }
+  header > [lang] { font-size: 12px; }
+  #version { margin-right: auto; }
+  header .icon { padding: 5px !important; }
   #start, #splash { --logo: 150vw; }
   #start-versions { grid-template-columns: 1fr 1fr; gap: 10px; }
   #start-versions button { padding: 10px 12px; }

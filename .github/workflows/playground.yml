@@ -27,6 +27,7 @@ jobs:
     outputs:
       address: ${{ steps.pages.outputs.base_url }}
       changed: ${{ steps.changes.outputs.changed }}
+      glpi: ${{ steps.changes.outputs.glpi }}
       added: ${{ steps.changes.outputs.added }}
       beta: ${{ steps.changes.outputs.beta }}
     steps:
@@ -34,14 +35,14 @@ jobs:
       - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/playground.yml/enable"
         env:
           GH_TOKEN: ${{ github.token }}
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - id: changes
         run: node src/cli.mjs changes --published "$ADDRESS"
         env:
@@ -55,8 +56,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -65,8 +66,9 @@ jobs:
       - run: node src/public-copy.mjs check
         env:
           METRICOOL: ${{ vars.METRICOOL }}
-      # The versions that are new in the site too.
-      - run: npm test -- --glpi latest --glpi previous $ADDED
+      # The versions that are new in the site too. When only plugins have changed, GLPI is already tested.
+      - if: github.event_name != 'schedule' || needs.check.outputs.glpi == 'true'
+        run: npm test -- --glpi latest --glpi previous $ADDED
         env:
           ADDED: ${{ needs.check.outputs.added }}
 
@@ -78,8 +80,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -98,10 +100,10 @@ jobs:
       contents: read
     concurrency: public-copy
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Copy this version
@@ -118,7 +120,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           METRICOOL: ${{ vars.METRICOOL }}
 
-  # Each plugin of the list, in a test GLPI: the ones that fail are left out of the site. It runs code of other people, so it has no
+  # Each plugin of the list, in a test GLPI: the ones that fail are left out of the site. It only tests the files that the site has not
+  # tested with this GLPI and with the same code to run them. Running this workflow by hand tests all of them. It runs code of other people, so it has no
   # permissions, and only a list of files goes out of it.
   plugins:
     needs: [check, test]
@@ -128,18 +131,20 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm ci
-      - run: node src/cli.mjs plugins --failed failed.json
-      - uses: actions/upload-artifact@v4
+      - run: node src/cli.mjs plugins --tested tested.json $PUBLISHED
+        env:
+          PUBLISHED: ${{ github.event_name != 'workflow_dispatch' && format('--published {0}', needs.check.outputs.address) || '' }}
+      - uses: actions/upload-artifact@v7
         with:
-          name: failed-plugins
-          path: failed.json
+          name: tested-plugins
+          path: tested.json
 
   # New plugins on GitHub are only proposed, in an issue. Not finding them does not stop the rest.
   propose:
@@ -151,8 +156,8 @@ jobs:
       contents: read
       issues: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -184,25 +189,25 @@ jobs:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
-          name: failed-plugins
-      - run: npm run web -- --published "$ADDRESS" --failed failed.json $WITHOUT_BETA
+          name: tested-plugins
+      - run: npm run web -- --published "$ADDRESS" --tested tested.json $WITHOUT_BETA
         env:
           ADDRESS: ${{ needs.check.outputs.address }}
           WITHOUT_BETA: ${{ needs.beta.result == 'failure' && '--without-beta' || '' }}
           METRICOOL: ${{ vars.METRICOOL }}
           GITHUB_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
           include-hidden-files: true
       - id: pages
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

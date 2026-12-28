@@ -1,4 +1,4 @@
-# Tests the plugins of the list when a pull request changes it. It runs code of other people, so it has no permissions.
+# Tests the plugins that a pull request adds to the list or changes in it, or all of them if it changes the test. It runs code of other people, so it has no permissions.
 name: Plugins
 
 on:
@@ -11,16 +11,36 @@ on:
 permissions:
   contents: read
 
+# A new push makes the run before useless.
+concurrency:
+  group: plugins-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   plugins:
+    # The pull request of a release has what others have already tested.
+    if: github.head_ref != 'develop'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+          # With the commit before, to compare the list.
+          fetch-depth: 2
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm ci
-      - run: node src/cli.mjs plugins
+      - run: |
+          if ! git diff --quiet HEAD^1 -- src/check-plugins.mjs .github/workflows/plugins.yml; then
+            node src/cli.mjs plugins
+            exit
+          fi
+          git show HEAD^1:src/approved-plugins.json > "$RUNNER_TEMP/before.json"
+          keys=$(jq -r --slurpfile before "$RUNNER_TEMP/before.json" '.approved - $before[0].approved | .[].key' src/approved-plugins.json)
+          if [ -z "$keys" ]; then
+            echo 'No plugin to test'
+          else
+            node src/cli.mjs plugins $keys
+          fi

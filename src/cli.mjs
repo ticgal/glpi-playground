@@ -3,7 +3,7 @@
  * -------------------------------------------------------------------------
  * GLPI Playground
  * Copyright (C) 2026 by the TICGAL Team.
- * https://www.tic.gal
+ * https://tic.gal
  * -------------------------------------------------------------------------
  * LICENSE
  * This file is part of GLPI Playground.
@@ -23,7 +23,7 @@
  * @copyright Copyright (c) 2026 TICGAL team
  * @license   AGPL License 3.0 or (at your option) any later version
  *            http://www.gnu.org/licenses/agpl-3.0-standalone.html
- * @link      https://www.tic.gal
+ * @link      https://tic.gal
  * @since     2026
  * -------------------------------------------------------------------------
  */
@@ -32,7 +32,7 @@ import { parseArgs } from 'node:util';
 import path from 'node:path';
 import fs from 'node:fs';
 import { siteDir } from './config.mjs';
-import { planFor } from './update.mjs';
+import { planFor, readPublished } from './update.mjs';
 import { compare, isBeta, missingVersions, offeredVersions, resolveVersion, siteVersions } from './versions.mjs';
 
 const { values, positionals } = parseArgs({
@@ -41,7 +41,7 @@ const { values, positionals } = parseArgs({
     glpi: { type: 'string', multiple: true },
     published: { type: 'string' },
     archive: { type: 'string' },
-    failed: { type: 'string' },
+    tested: { type: 'string' },
     'without-beta': { type: 'boolean', default: false },
     port: { type: 'string', default: '8080' },
     host: { type: 'string', default: '127.0.0.1' },
@@ -64,17 +64,18 @@ const HELP = `glpi-playground <command> [options]
   build     Only download and install GLPI
   changes   Say if the published site (--published) needs an update
   plugins   Install each plugin of the list in a test GLPI, or only the given ones: glpi-playground plugins stamp fields.
-            It runs code of other people. --failed file.json writes the ones that fail
+            It runs code of other people. --tested file.json writes the result of each one.
+            With --published, the ones that the site already tested in this GLPI are not tested again
   new-plugins  Write a proposal with the plugins on GitHub that are not in the list
   console   Run a GLPI console command: glpi-playground console -- plugin:list
 
   --glpi latest        GLPI version: latest (default), previous (last release of the major before),
                        beta (the last one, if there is no stable release of its major yet), or a number.
                        Repeatable in build, test and web, which also take all: every release from 11.0.0, and the last GLPI 10.
-                       web takes the last two releases and x.0.1 of each of the last three majors by default
+                       web takes the last two releases of the newest major, the last release and x.0.0 of the one before, and the last release of the third
   --published URL      web, changes: address of the published site. The versions that leave its list stay 30 more days
                        for the browsers with data in them
-  --failed file.json   plugins: where to write the files that fail. web: the ones to leave out
+  --tested file.json   plugins: where to write the results. web: only the plugins that passed enter
   --without-beta       web: leave out the beta, as it has failed its test
   --plugin ./myplugin  Mount, install and enable a plugin (repeatable)
   --archive file.tgz   Local GLPI archive  --reset              Start from a clean database
@@ -101,11 +102,11 @@ try {
   if (command === 'changes' && !values.published) throw new Error('changes needs --published and the address of the site');
   const update = values.published && ['web', 'changes'].includes(command) ? await planFor(values.published, { withoutBeta: values['without-beta'] }) : undefined;
   if (command === 'changes') {
-    const { versions: list, leaving, added, beta, changed } = update;
+    const { versions: list, leaving, added, beta, changed, glpiChanged } = update;
     console.log(`${changed ? 'The site needs an update' : 'The site is up to date'}: ${list.join(', ')}`);
     if (added.length) console.log(`New: ${added.join(', ')}`);
     for (const [one, last] of Object.entries(leaving)) console.log(`Leaving: ${one}, last day ${last}`);
-    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\nadded=${added.map((one) => `--glpi ${one}`).join(' ')}\nbeta=${beta ?? ''}\n`);
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\nglpi=${glpiChanged}\nadded=${added.map((one) => `--glpi ${one}`).join(' ')}\nbeta=${beta ?? ''}\n`);
     process.exit(0);
   }
 
@@ -135,10 +136,12 @@ try {
     const dir = await build(version, options);
     installFacade(dir);
     const { checkPlugins } = await import('./check-plugins.mjs');
-    const failed = await checkPlugins(dir, version, positionals.slice(1));
-    if (values.failed) fs.writeFileSync(values.failed, JSON.stringify(failed, null, 2));
-    console.log(`${Object.keys(failed).length} plugins fail`);
-    process.exit(Object.keys(failed).length && !values.failed ? 1 : 0);
+    const before = values.published ? (await readPublished(values.published))?.tested : null;
+    const tested = await checkPlugins(dir, version, positionals.slice(1), before);
+    if (values.tested) fs.writeFileSync(values.tested, JSON.stringify(tested, null, 2));
+    const failures = Object.keys(tested.failed).length;
+    console.log(`${failures} plugins fail`);
+    process.exit(failures && !values.tested ? 1 : 0);
   } else if (command === 'new-plugins') {
     const { proposal } = await import('./new-plugins.mjs');
     process.stdout.write(await proposal());
@@ -162,7 +165,7 @@ try {
       instances.push({ version: one, dir });
     }
     const { buildSite } = await import('./build-site.mjs');
-    await buildSite(instances, { languages: values.lang, leaving: update?.leaving, failedBeta, metricool: process.env.METRICOOL, toPublish: Boolean(update), failed: values.failed ? Object.keys(JSON.parse(fs.readFileSync(values.failed, 'utf8'))) : [] });
+    await buildSite(instances, { languages: values.lang, leaving: update?.leaving, failedBeta, metricool: process.env.METRICOOL, toPublish: Boolean(update), tested: values.tested ? JSON.parse(fs.readFileSync(values.tested, 'utf8')) : undefined });
     const missing = missingVersions(versions);
     if (missing) console.warn(missing);
   } else if (command === 'preview') {
