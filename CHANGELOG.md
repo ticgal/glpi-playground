@@ -4,6 +4,27 @@
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-30
+
+### Features
+
+- The version list in the bar shows the last day of a version that is going to be removed.
+- The start page tells you when you have data from a GLPI version that can no longer be opened, so that you can download it.
+
+### Changes
+
+- The button to reset GLPI is now called **Reset current GLPI**, to tell it apart from **Delete all data**.
+- A click outside a window of the playground closes it.
+- The buttons at the end of each window are in the blue band at the bottom, always in view, with **Close** or **Cancel** the last one.
+- The link in that band no longer has an arrow.
+- The icon of GLPI Playground, in the bar and in the windows, opens its page on the TICGAL website.
+- The bar and the About window have the TICGAL Labs logo, in white lines like the one of GLPI Playground, with a link to its page.
+- The button that shows the folded bar again is a small square, so it covers less of GLPI.
+
+### Bugs
+
+- GLPI in the browser no longer warns about the passwords of the default users or about secure cookies.
+
 ## [0.10.1] - 2026-12-28
 
 ### Changes

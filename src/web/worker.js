@@ -99,14 +99,15 @@ const methods = {
     const progress = (value, text) => postMessage({ progress: value, text });
     progress(0, 'Downloading GLPI and PHP');
     const [runtime, data] = await Promise.all([
-      loadWebRuntime('8.4', { extensions: ['intl'], emscriptenOptions: { ENV } }),
+      loadWebRuntime('8.4', { extensions: ['intl'], emscriptenOptions: { ENV: { ...ENV, PLAYGROUND_BROWSER: '1' } } }),
       fetch(packUrl).then((response) => {
         if (!response.ok) throw new Error(`Cannot download GLPI (HTTP ${response.status})`);
         return readAll(response.body.pipeThrough(new DecompressionStream('gzip')), packSize, (p) => progress(p * 0.7, 'Downloading GLPI and PHP'));
       }),
     ]);
     php = new PHP(runtime);
-    await setPhpIniEntries(php, PHP_INI);
+    // GLPI asks for secure cookies on HTTPS, and does not work with them without it.
+    await setPhpIniEntries(php, { ...PHP_INI, ...(url.startsWith('https:') && { 'session.cookie_secure': 'on' }) });
     progress(0.75, 'Unpacking files');
     unpack(data);
     storage.setup(php, version, (result) => postMessage({ saved: result }));

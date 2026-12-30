@@ -197,7 +197,7 @@ export async function serve(dir, {
     }
     const name = pathname.match(/^\/_playground\/([\w.-]+)$/)?.[1];
     if (!name) return false;
-    if (request.method === 'GET' && ['local.js', 'bar.js', 'texts.js', 'version-list.js', 'style.css', 'logo.svg', 'symbol.svg', 'playground.svg'].includes(name)) {
+    if (request.method === 'GET' && ['local.js', 'bar.js', 'texts.js', 'version-list.js', 'style.css', 'logo.svg', 'symbol.svg', 'playground.svg', 'labs.svg'].includes(name)) {
       return send(200, MIME[path.extname(name)], readPage(name));
     }
     if (request.method === 'GET' && ['icon.png', 'platinum-partner.png', 'urbanist.woff2'].includes(name)) {

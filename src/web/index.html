@@ -34,6 +34,7 @@
 <body>
 <header>
   <a id="logo" data-site href="https://tic.gal" target="_blank" rel="noopener"><img src="app/logo.svg" alt="TICGAL"></a>
+  <a id="labs" data-site href="https://tic.gal/labs/" target="_blank" rel="noopener" title="TICGAL Labs"><img src="app/labs.svg" alt="TICGAL Labs"></a>
   <span id="notice" role="status"></span>
   <h1><a data-site href="{{homepage}}" target="_blank" rel="noopener">GLPI Playground</a> <span>v{{version}}</span></h1>
   <a href="https://www.glpi-project.org/" target="_blank" rel="noopener nofollow" lang="en" translate="no">GLPI developed by Teclib'</a>
@@ -55,6 +56,7 @@
     <p class="tagline" data-t="start.tagline"></p>
     <h2 id="start-title" data-t="start.title"></h2>
     <p data-t="start.text"></p>
+    <p id="start-gone" hidden><span></span> <button class="link" data-t="start.goneData"></button></p>
     <div id="start-versions"></div>
     <p class="note"><span data-t="start.note"></span> <button class="link about" data-t="bar.about"></button></p>
     {{legal}}
@@ -107,8 +109,8 @@
 <dialog id="question" aria-labelledby="question-title" aria-describedby="question-text">
   <h2 id="question-title"></h2>
   <p id="question-text"></p>
-  <form method="dialog">
-    <label id="question-field"><span data-t="data.name"></span> <input id="question-name" maxlength="60" autocomplete="off"></label>
+  <label id="question-field"><span data-t="data.name"></span> <input id="question-name" form="question-form" maxlength="60" autocomplete="off"></label>
+  <form id="question-form" method="dialog">
     <button id="question-yes" class="main" value="yes"></button>
     <button id="question-other" value="other"></button>
     <button id="question-cancel" type="button" data-t="window.cancel"></button>

@@ -223,7 +223,12 @@ function open(which) {
 
 /** The page before choosing a GLPI: a button for each version. The ones with data say so, and the last one used stands out. */
 async function chooseVersion() {
-  const saved = await list().catch(() => []);
+  const [saved, made] = await Promise.all([list(), copies()]).catch(() => [[], []]);
+  // Data of versions that have left the site: it cannot be opened, and it would go unnoticed.
+  const gone = [...new Set([...saved, ...made].map((one) => one.version))].filter((which) => !versions.some((v) => v.version === which));
+  $('start-gone').hidden = !gone.length;
+  $('start-gone').querySelector('span').textContent = gone.length ? t('start.gone', { versions: gone.join(', ') }) : '';
+  $('start-gone').querySelector('button').onclick = () => $('data').click();
   const last = saved.find((one) => available.some((v) => v.version === one.version))?.version ?? offered[0].version;
   $('start-versions').replaceChildren(...available.map(({ version: which, until: end, ended, beta: test }) => {
     const data = saved.find((one) => one.version === which);
@@ -355,6 +360,14 @@ async function start() {
 }
 
 fillVersions($('version'), available.map(({ version: number }) => number), version);
+/** The versions that are leaving have their last day in the list, in the language of the person. */
+function showLastDays() {
+  for (const option of $('version').options) {
+    const end = available.find((v) => v.version === option.value)?.until;
+    if (end) option.text = t('data.until', { version: option.value, day: showDay(end) });
+  }
+}
+showLastDays();
 $('version').onchange = async () => {
   if (version && !kept && !await ask(t('ask.change'), t('ask.changeText'), t('ask.changeYes'))) {
     $('version').value = version;
@@ -558,6 +571,7 @@ $('data').onclick = () => {
 };
 onLanguage(async () => {
   showLastSaved();
+  showLastDays();
   if (!$('start').hidden) await chooseVersion();
   if (!$('glpi')) return;
   fillUsers([...$('user').options].map((option) => option.value), $('user').value);

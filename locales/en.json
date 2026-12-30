@@ -29,7 +29,9 @@
     "until": "Until {day}",
     "ended": "End of support",
     "beta": "Beta, only for testing",
-    "unknown": "GLPI {version} is not in the playground. Choose another version."
+    "unknown": "GLPI {version} is not in the playground. Choose another version.",
+    "gone": "You have data from GLPI {versions}, which can no longer be opened here. You can still download it.",
+    "goneData": "Open Data"
   },
   "loading": {
     "title": "Starting GLPI in your browser",
@@ -66,7 +68,7 @@
     "copy": "Save a copy",
     "download": "Download",
     "import": "Import",
-    "reset": "Reset GLPI",
+    "reset": "Reset current GLPI",
     "deleteAll": "Delete all data",
     "saved": "Saved in this browser",
     "empty": "There is no saved data.",

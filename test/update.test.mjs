@@ -58,6 +58,12 @@ test('a version that is back is not leaving, and is not new', () => {
   assert.deepEqual([leaving, added], [{}, []]);
 });
 
+test('a version that is leaving keeps the last day that people have seen', () => {
+  const published = { versions: ['12.0.3'], leaving: { '12.0.1': '2027-01-27', '11.0.13': '2027-01-27', '11.0.1': '2027-01-27' } };
+  assert.deepEqual(plan(published, ['12.0.3'], '2027-01-27').leaving, published.leaving);
+  assert.deepEqual(plan(published, ['12.0.3'], '2027-01-28').leaving, {});
+});
+
 test('an incomplete list of releases does not remove versions', () => {
   assert.throws(() => plan(site, ['11.0.14', '10.0.28'], today), /not complete/);
 });

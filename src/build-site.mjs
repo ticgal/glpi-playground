@@ -192,7 +192,7 @@ export async function buildSite(instances, { languages, leaving = {}, metricool 
   fs.writeFileSync(path.join(target, 'index.html'),
     readPage('index.html').replaceAll('<!-- source -->',
       repository ? ` <a href="${repository}" target="_blank" rel="noopener nofollow" data-t="about.source"></a>` : ''));
-  for (const file of ['style.css', 'logo.svg', 'symbol.svg', 'playground.svg', 'icon.png', 'platinum-partner.png', 'urbanist.woff2', 'urbanist-licence.txt']) fs.copyFileSync(path.join(ROOT, 'src/web', file), path.join(target, 'app', file));
+  for (const file of ['style.css', 'logo.svg', 'symbol.svg', 'playground.svg', 'labs.svg', 'icon.png', 'platinum-partner.png', 'urbanist.woff2', 'urbanist-licence.txt']) fs.copyFileSync(path.join(ROOT, 'src/web', file), path.join(target, 'app', file));
   fs.cpSync(path.join(ROOT, 'locales'), path.join(target, 'app/locales'), { recursive: true });
   fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(target, 'LICENSE'));
   // For the next update: see update.mjs.

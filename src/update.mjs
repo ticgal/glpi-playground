@@ -50,11 +50,12 @@ export function plan(published, versions, today, plugins = published?.plugins ??
   const newest = published.versions.find((version) => !isBeta(version));
   if (compare(stable[0], newest) < 0) throw new Error(`The site has GLPI ${newest}, and the last release found is ${stable[0]}: the list of releases is not complete`);
   const leaving = {};
+  const gone = (version) => !versions.includes(version) && version !== failedBeta;
   for (const [version, last] of Object.entries(published.leaving)) {
-    if (!versions.includes(version) && version !== failedBeta && last >= today) leaving[version] = last;
+    if (gone(version) && last >= today) leaving[version] = last;
   }
   for (const version of published.versions) {
-    if (!versions.includes(version) && version !== failedBeta) leaving[version] = addDays(today, DAYS);
+    if (gone(version)) leaving[version] = addDays(today, DAYS);
   }
   const present = [...published.versions, ...Object.keys(published.leaving)];
   const same = (a, b) => [...a].sort().join() === [...b].sort().join();

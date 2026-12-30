@@ -1,6 +1,6 @@
 {
   "name": "glpi-playground",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "private": true,
   "description": "Self-launching GLPI: PHP compiled to WebAssembly and SQLite, in Node.js or in the browser. No PHP, MySQL or Docker needed.",
   "type": "module",

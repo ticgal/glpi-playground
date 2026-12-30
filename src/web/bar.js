@@ -72,10 +72,13 @@ const create = (tag, properties, ...children) => {
 /** The address of another image, which is not the same in the two forms of the playground. */
 const fileNextToLogo = (name) => $('logo').querySelector('img').src.replace('logo.svg', name);
 
-/** The top of every window, with the logos, the name and the title, and its bottom, with the way to TICGAL's website. */
+/** The top of every window, with the logos, the name and the title, and its bottom, with the way to TICGAL's website and the buttons. */
 export function brand(dialog) {
   const name = create('div', { className: 'name' }, create('strong', { textContent: 'GLPI Playground' }));
-  const top = create('div', { className: 'brand' }, create('img', { className: 'mark', src: fileNextToLogo('playground.svg'), alt: '' }), name);
+  // The icon goes to the project page, as the name in the bar.
+  const mark = Object.assign(document.querySelector('h1 > a').cloneNode(), { className: 'mark' });
+  mark.append(create('img', { src: fileNextToLogo('playground.svg'), alt: 'GLPI Playground' }));
+  const top = create('div', { className: 'brand' }, mark, name);
   // On the first screen, the logo of TICGAL is only in the bar.
   if (dialog.matches('dialog')) {
     name.append(dialog.querySelector('h2'));
@@ -86,12 +89,27 @@ export function brand(dialog) {
   dialog.prepend(top);
   const more = create('a', { href: 'https://tic.gal/glpi/', target: '_blank', rel: 'noopener' });
   Object.assign(more.dataset, { t: 'window.more', site: more.href });
-  dialog.append(create('p', { className: 'more' }, more));
+  dialog.append(create('div', { className: 'more' }, more, ...dialog.querySelectorAll('form')));
 }
 for (const dialog of document.querySelectorAll('dialog, .window')) brand(dialog);
 
 document.querySelector('#about .partner').src = fileNextToLogo('platinum-partner.png');
+document.querySelector('#about .labs img').src = fileNextToLogo('labs.svg');
 for (const button of document.querySelectorAll('button.about')) button.onclick = () => $('about').showModal();
+
+/** Whether something happens on the dark area around an open window: its events go to the window itself. */
+const isOutside = ({ target, clientX, clientY }) => {
+  if (!target.matches?.('dialog[open]')) return false;
+  const { left, right, top, bottom } = target.getBoundingClientRect();
+  return clientX < left || clientX > right || clientY < top || clientY > bottom;
+};
+// A click outside closes the window, as Escape does: in a question, it cancels. Not when the press starts inside, as when selecting text.
+let pressedOutside = false;
+document.addEventListener('pointerdown', (event) => { pressedOutside = isOutside(event); });
+document.addEventListener('click', (event) => {
+  if (pressedOutside && isOutside(event)) event.target.close('');
+});
+
 fillTexts();
 fillLanguages($('language'));
 
@@ -122,7 +140,7 @@ export function pluginsWindow({ plugins, version, newest, enabled = async () => 
   const tools = create('div', { className: 'tools', hidden: true }, search, vendors);
   dialog.append(
     say(create('h2', { id: 'plugins-title' }), 'list.title'),
-    create('p', {}, say(create('span'), 'list.file'), ' ', say(button('', null, choose), 'list.choose')),
+    create('p', { className: 'file' }, say(create('span'), 'list.file'), say(button('', null, choose), 'list.choose')),
     tools,
     list,
     create('form', { method: 'dialog' }, say(create('button'), 'window.close')),

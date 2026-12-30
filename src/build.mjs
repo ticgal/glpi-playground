@@ -76,6 +76,10 @@ function patchGlpi(dir) {
   }
   console.log(`Patched ${files.length} files: ${files.map((f) => path.basename(f)).join(', ')}`);
 
+  // In the browser each visitor has a GLPI of their own, with the default accounts to try it: no warning about their passwords.
+  patch(path.join(dir, 'src/Central.php'), (code) =>
+    code.replace('User::checkDefaultPasswords()', "(getenv('PLAYGROUND_BROWSER') ? [] : User::checkDefaultPasswords())"));
+
   // Load the facade before anything else, for web requests and for the console.
   patch(path.join(dir, 'vendor/autoload.php'), (code) =>
     code.replace('<?php', "<?php\nrequire_once dirname(__DIR__) . '/playground/mysqli-sqlite.php';"));

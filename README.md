@@ -90,7 +90,7 @@ npm start -- --plugin ../myplugin
 | | Where it is kept | How to start again |
 | --- | --- | --- |
 | On your computer | In `instances/<version>` | `npm start -- --reset` |
-| In the browser | In the browser's own storage (IndexedDB) | *Data > Reset GLPI* |
+| In the browser | In the browser's own storage (IndexedDB) | *Data > Reset current GLPI* |
 
 The playground saves changes automatically when storage is available.
 Each GLPI version has its own data, and a new release starts empty: data is not migrated from one to another.
